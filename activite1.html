@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activité 1 : de la planification à l’analyse des besoins</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F7F5;--card:#fff;--ink:#14181F;--ink2:#404856;--ink3:#6B7380;--line:#D9DCE1;--blue:#1F4FD1;--bluebg:#E8EEFC;--red:#B3361B;--redbg:#FBEAE6;--green:#17704A;--greenbg:#E5F3EC;--amberbg:#FBF1D6;--dark:#14181F;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:clamp(16px,1.25vw,21px);}
+body{font-family:'Plus Jakarta Sans',system-ui,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5;}
+button,select,input{font:inherit;color:inherit;}
+button{cursor:pointer;background:none;border:0;}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #E0A100;outline-offset:2px;}
+.wrap{max-width:64rem;margin:0 auto;padding:0 1.2rem;}
+
+/* En-tête */
+.top{background:var(--dark);color:#fff;}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.5rem;padding-top:.9rem;padding-bottom:.9rem;}
+.top h1{font-size:1.15rem;font-weight:700;flex:1 1 18rem;}
+.top small{display:block;font-weight:500;color:#AEB4C0;font-size:.8rem;}
+.tools{display:flex;gap:.5rem;flex-wrap:wrap;}
+.tools a,.tools button{background:#262C37;color:#fff;border-radius:2rem;padding:.4rem 1rem;font-size:.85rem;font-weight:600;text-decoration:none;}
+.tools a:hover,.tools button:hover{background:#343B48;}
+
+/* Parcours */
+.path{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;}
+.path .wrap{display:flex;gap:1rem;overflow-x:auto;padding-top:.6rem;padding-bottom:.6rem;}
+.grp{flex:none;}
+.grp small{display:block;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:.2rem;}
+.grp div{display:flex;gap:.3rem;}
+.grp button{border-radius:.5rem;padding:.35rem .7rem;background:#EBECEF;font-size:.85rem;font-weight:600;color:var(--ink2);white-space:nowrap;}
+.grp button.done{background:var(--greenbg);color:var(--green);}
+.grp button.cur{background:var(--dark);color:#fff;}
+
+/* Contenu */
+main{padding:1.8rem 0 2rem;min-height:60vh;}
+h2{font-size:2rem;line-height:1.15;font-weight:800;letter-spacing:-.015em;}
+h3{font-size:1.2rem;font-weight:700;margin-bottom:.6rem;}
+.tag{display:inline-block;background:var(--bluebg);color:var(--blue);font-weight:700;font-size:.8rem;border-radius:2rem;padding:.2rem .8rem;margin-bottom:.7rem;}
+.lead{font-size:1.15rem;color:var(--ink2);margin-top:.7rem;max-width:52rem;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.3rem 1.5rem;margin-top:1.1rem;}
+.card p+p{margin-top:.6rem;}
+.tip{background:var(--amberbg);border-radius:.8rem;padding:.8rem 1.1rem;margin-top:1rem;font-size:.98rem;}
+.tip b{font-weight:700;}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.9rem;margin-top:1.1rem;}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem 1.3rem;}
+.tile b{display:block;font-size:1.9rem;line-height:1.1;font-weight:800;color:var(--blue);}
+.tile span{font-size:.95rem;color:var(--ink2);}
+.steps{list-style:none;counter-reset:n;margin-top:.4rem;}
+.steps li{counter-increment:n;display:flex;gap:.8rem;align-items:baseline;padding:.35rem 0;}
+.steps li::before{content:counter(n);flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--dark);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center;}
+.steps em{font-style:normal;color:var(--ink3);font-size:.9rem;}
+
+/* Dossier */
+.dossier{background:var(--card);border:1px solid var(--line);border-radius:1rem;margin-top:1.1rem;overflow:hidden;}
+.dtabs{display:flex;flex-wrap:wrap;gap:.4rem;padding:.8rem;background:#F0F1F3;}
+.dtabs button{border-radius:.6rem;padding:.5rem 1rem;font-weight:700;font-size:.95rem;background:#fff;border:1px solid var(--line);}
+.dtabs button[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff;}
+.pane{display:none;padding:1.2rem 1.5rem 1.4rem;}
+.pane.on{display:block;}
+.pane p+p,.pane ul{margin-top:.6rem;}
+.pane ul{padding-left:1.2rem;}
+.pane dt{font-weight:700;margin-top:.5rem;}
+.pane dd{color:var(--ink2);}
+.quote{background:#F4F5F7;border-radius:.8rem;padding:.9rem 1.2rem;margin-top:.8rem;}
+.quote b{display:block;font-size:.9rem;color:var(--blue);margin-bottom:.2rem;}
+
+/* Questions */
+.block{margin-top:1.4rem;}
+.block>h3{margin-bottom:.2rem;}
+.block>.note{color:var(--ink2);font-size:.98rem;margin-bottom:.6rem;}
+.row{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:1rem 1.2rem;margin-top:.7rem;}
+.row .q{font-size:1.08rem;font-weight:500;}
+.row .q small{display:block;color:var(--ink3);font-size:.85rem;font-weight:600;}
+.opts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem;}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:.6rem;padding:.5rem 1rem;font-weight:600;font-size:.98rem;text-align:left;}
+.opt:hover{background:#F4F5F7;}
+.opt.on{background:var(--blue);border-color:var(--blue);color:#fff;}
+.opts.list{flex-direction:column;}
+.opts.list .opt{width:100%;}
+select,input.num{margin-top:.7rem;border:1.5px solid var(--line);border-radius:.6rem;padding:.5rem .8rem;background:#fff;max-width:100%;font-size:1rem;}
+input.num{width:12rem;}
+.unit{margin-left:.5rem;color:var(--ink2);font-weight:600;}
+.row.ok{background:var(--greenbg);}
+.row.alt{background:var(--amberbg);}
+.row.ko{background:var(--redbg);}
+.fb{margin-top:.7rem;font-size:.98rem;}
+.fb b{font-weight:800;}
+.row.ok .fb b{color:var(--green);}
+.row.ko .fb b{color:var(--red);}
+.fb .exp{margin-top:.3rem;font-weight:700;}
+
+.result{border-radius:1rem;padding:1.1rem 1.4rem;margin-top:1.4rem;font-size:1.1rem;}
+.result.good{background:var(--greenbg);}
+.result.part{background:var(--amberbg);}
+.result b{font-weight:800;}
+.btn{background:var(--blue);color:#fff;border-radius:2rem;padding:.7rem 1.7rem;font-weight:700;font-size:1.05rem;}
+.btn:hover{background:#1A43B3;}
+.btn.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line);}
+.btn.alt:hover{background:#F0F1F3;}
+.btn:disabled{opacity:.4;cursor:default;}
+.grp button:disabled{opacity:.45;cursor:default;}
+.name{display:block;margin-top:.5rem;width:100%;max-width:26rem;font-size:1.1rem;}
+.rep td.ok{background:var(--greenbg);font-weight:700;}
+.rep td.ko{background:var(--redbg);font-weight:700;}
+.hbar{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:.7rem 1.1rem;margin-top:1rem;font-size:.95rem;}
+.hearts{display:inline-flex;gap:.2rem;flex:none;}
+.grp .hearts{margin-bottom:.25rem;}
+.idline{font-size:1.1rem;margin-top:.6rem;}
+.actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.3rem;align-items:center;}
+.nav{display:flex;justify-content:space-between;gap:1rem;margin-top:2rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+
+/* Tableaux */
+.tw{overflow-x:auto;margin-top:.8rem;}
+table{border-collapse:collapse;width:100%;font-size:.92rem;background:#fff;}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top;}
+th{background:#F0F1F3;font-weight:700;}
+td.p{font-weight:700;white-space:nowrap;}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.9rem;margin-top:.8rem;}
+.kv>div{background:#F4F5F7;border-radius:.8rem;padding:.9rem 1.1rem;font-size:.95rem;}
+.kv h4{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin-bottom:.3rem;}
+.kv ul{padding-left:1.1rem;}
+
+dialog{border:0;border-radius:1rem;max-width:56rem;width:calc(100% - 2rem);max-height:90vh;padding:0;overflow:auto;background:var(--bg);}
+dialog::backdrop{background:rgba(20,24,31,.6);}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.4rem 0;}
+.dhead h3{margin:0;}
+dialog .dossier{margin:.8rem 1.4rem 1.4rem;}
+
+@media print{
+ .top,.path,.nav,.actions,.tools{display:none!important;}
+ body{background:#fff;}
+ main{padding:0;}
+ .card,.row,.tile{break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <h1>Activité 1 : de la planification à l’analyse des besoins<small>Situation d’apprentissage · cycle de vie d’un logiciel (SDLC)</small></h1>
+  <div class="tools">
+    <button id="bDossier">Dossier client</button>
+    <a href="sdlc.html">Revoir le cours</a>
+  </div>
+</div></header>
+
+<nav class="path" aria-label="Parcours"><div class="wrap" id="path"></div></nav>
+<main><div class="wrap" id="main"></div></main>
+
+<dialog id="dlg">
+  <div class="dhead"><h3>Dossier client : Pharmacie La Providence</h3><button class="btn alt" id="bClose">Fermer</button></div>
+  <div id="dlgBody"></div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ Données du dossier ============ */
+var BUDGET="2 000 000", COUT="1 800 000";
+
+function dossier(){
+  return '<div class="dossier">'+
+  '<div class="dtabs" role="tablist">'+
+    '<button role="tab" aria-selected="true" data-tab="0">Contexte</button>'+
+    '<button role="tab" aria-selected="false" data-tab="1">Chiffres clés</button>'+
+    '<button role="tab" aria-selected="false" data-tab="2">Entretiens</button>'+
+    '<button role="tab" aria-selected="false" data-tab="3">Constat sur place</button>'+
+    '<button role="tab" aria-selected="false" data-tab="4">Lexique</button>'+
+  '</div>'+
+  '<div class="pane on">'+
+    '<p>La <b>Pharmacie La Providence</b>, à Yamoussoukro, emploie quatre personnes : la pharmacienne titulaire, le Dr Aya Traoré, deux préparateurs (dont Yao) et une caissière, Mariam.</p>'+
+    '<p>Le stock est tenu sur un cahier et dans un fichier Excel. Des médicaments sont jetés parce qu’ils périment avant d’être vus, d’autres manquent au moment où un client les demande, et l’inventaire de fin de mois bloque deux personnes pendant deux jours.</p>'+
+    '<p>Le Dr Traoré a contacté votre société, <b>Atelier Logiciel</b>, pour savoir si un logiciel de gestion de stock et de caisse est une bonne idée.</p>'+
+  '</div>'+
+  '<div class="pane"><div class="kv">'+
+    '<div><h4>Médicaments périmés</h4><b>1 800 000 FCFA</b> jetés par an</div>'+
+    '<div><h4>Ruptures de stock</h4><b>2 400 000 FCFA</b> de ventes manquées par an</div>'+
+    '<div><h4>Inventaire mensuel</h4><b>2 jours</b> pour 2 personnes</div>'+
+    '<div><h4>Budget du client</h4><b>'+BUDGET+' FCFA</b>, à livrer en 4 mois</div>'+
+    '<div><h4>Devis d’Atelier Logiciel</h4><b>'+COUT+' FCFA</b> pour le projet</div>'+
+    '<div><h4>Gain visé</h4>Pertes de péremption <b>−70 %</b> et ruptures <b>−50 %</b></div>'+
+  '</div></div>'+
+  '<div class="pane">'+
+    '<div class="quote"><b>Dr Aya Traoré, pharmacienne titulaire</b>« Je veux une pharmacie plus moderne et que le stock soit mieux géré. Surtout, je jette trop de boîtes périmées que j’aurais pu retourner au fournisseur. Je veux être prévenue 90 jours avant la péremption de chaque lot. Le logiciel doit continuer à fonctionner quand internet est coupé, ça arrive tous les jours. Les données de ventes doivent être sauvegardées chaque soir. L’an prochain, je compte ouvrir une deuxième pharmacie à Bouaké. Enfin, il faut que ce soit rapide et simple, et que chaque vente soit tracée par employé : chacun doit se connecter avec son code avant de vendre. »</div>'+
+    '<div class="quote"><b>Yao, préparateur</b>« Il faut que le logiciel m’alerte pour les produits qui vont bientôt périmer. Quand je reçois une commande, le stock doit se mettre à jour tout seul. Et je veux voir la liste des produits sous le seuil minimum pour passer commande. »</div>'+
+    '<div class="quote"><b>Mariam, caissière</b>« Quand je scanne un produit, le prix doit s’afficher en moins de 2 secondes, sinon la queue s’allonge. Parfois je me trompe de produit : je dois pouvoir annuler une vente saisie par erreur. Et je ne veux pas me connecter à chaque vente, aux heures de pointe ça me fait perdre du temps. Le logiciel doit être simple à utiliser, je ne suis pas informaticienne. »</div>'+
+  '</div>'+
+  '<div class="pane"><ul>'+
+    '<li>Internet est coupé plusieurs heures par jour.</li>'+
+    '<li>Deux ordinateurs sous Windows 10, avec 4 Go de mémoire chacun.</li>'+
+    '<li>Les préparateurs n’ont jamais utilisé de logiciel de gestion.</li>'+
+    '<li>Le Dr Traoré est disponible 2 heures par semaine pour le projet.</li>'+
+    '<li>Le fichier Excel du stock contient des doublons : un même produit est écrit de trois façons.</li>'+
+  '</ul></div>'+
+  '<div class="pane"><h3>Mots du métier</h3><dl>'+
+    '<dt>Produit</dt><dd>Un médicament vendu à la pharmacie.</dd>'+
+    '<dt>Lot</dt><dd>Les boîtes d’un même produit reçues ensemble. Elles ont toutes la même date de péremption.</dd>'+
+    '<dt>Péremption</dt><dd>La date après laquelle on ne doit plus vendre le produit.</dd>'+
+    '<dt>Seuil minimum</dt><dd>La quantité en dessous de laquelle il faut recommander le produit.</dd>'+
+    '<dt>Rupture</dt><dd>Un client demande un produit, mais il n’y en a plus en stock.</dd>'+
+    '<dt>Réception</dt><dd>L’arrivée d’une commande du fournisseur.</dd>'+
+    '<dt>Inventaire</dt><dd>Le comptage du stock réel, pour le comparer au stock noté.</dd>'+
+  '</dl><h3 style="margin-top:1rem">Mots de la méthode</h3><dl>'+
+    '<dt>Objectif</dt><dd>Ce que le client veut obtenir, avec un chiffre et une date.</dd>'+
+    '<dt>Exigence</dt><dd>Une chose précise que le logiciel doit faire ou respecter.</dd>'+
+    '<dt>Critère d’acceptation</dt><dd>La vérification qui prouve qu’une exigence est satisfaite.</dd>'+
+    '<dt>Périmètre</dt><dd>La liste de ce qui fait partie du projet, et de ce qui n’en fait pas partie.</dd>'+
+    '<dt>Retour sur investissement</dt><dd>Le nombre de mois nécessaires pour que les gains remboursent le coût.</dd>'+
+    '<dt>Traçabilité</dt><dd>Le lien qu’on peut suivre de l’objectif jusqu’à l’exigence, puis jusqu’au test.</dd>'+
+  '</dl></div>'+
+  '</div>';
+}
+
+/* ============ Questions ============ */
+var MO=["Doit","Devrait","Pourrait","Pas cette fois"];
+function R(k,q,o,a,why,x){var r={k:k,q:q,o:o,a:a,why:why};if(x)for(var i in x)r[i]=x[i];return r;}
+
+var STEPS=[
+{id:'s0',ph:0,nav:'Situation',intro:true},
+
+{id:'s1',ph:1,nav:'Objectifs',tag:'Phase 1 · Planification',
+ title:'Cette phrase est-elle un objectif vérifiable ?',
+ lead:'Le client a exprimé des souhaits. Avant de lancer le projet, on les transforme en objectifs que l’on pourra vérifier à la fin. Un objectif vérifiable répond à trois questions : Que mesure-t-on ? Jusqu’à quel niveau ? Pour quand ?',
+ tip:'<b>Exemple dans un autre domaine (une boulangerie).</b> « Vendre 200 pains par jour d’ici décembre » est vérifiable : on mesure les pains vendus, le niveau est 200 par jour, la date est décembre. « Vendre beaucoup de pain » ne l’est pas : on ne saura jamais si c’est réussi.',
+ blocks:[{h:'Pour chaque phrase, cherchez les trois réponses : que mesure-t-on, quel niveau, pour quand ? S’il en manque une, elle n’est pas mesurable.',rows:[
+  R('s1a','« Avoir une pharmacie plus moderne. »',["Mesurable","Non mesurable"],"Non mesurable","Aucun indicateur, aucune valeur cible, aucune date : impossible de dire si c’est atteint."),
+  R('s1b','« Réduire de 70 % les pertes par péremption en 12 mois (de 1 800 000 à 540 000 FCFA). »',["Mesurable","Non mesurable"],"Mesurable","Indicateur (pertes en FCFA), cible (540 000) et échéance (12 mois)."),
+  R('s1c','« Mieux gérer le stock. »',["Mesurable","Non mesurable"],"Non mesurable","« Mieux » ne dit ni de combien, ni pour quand."),
+  R('s1d','« Ramener l’inventaire mensuel de 2 jours à 2 heures dès le 3e mois d’utilisation. »',["Mesurable","Non mesurable"],"Mesurable","On peut chronométrer l’inventaire et comparer à la cible."),
+  R('s1e','« Diminuer de moitié les ruptures sur les 100 produits les plus vendus en 12 mois. »',["Mesurable","Non mesurable"],"Mesurable","Indicateur (nombre de ruptures), cible (−50 %), périmètre et échéance précisés."),
+  R('s1f','« Que le personnel soit content du logiciel. »',["Mesurable","Non mesurable"],"Non mesurable","Sans question posée ni note attendue, « content » ne se mesure pas.")
+ ]}]},
+
+{id:'s2',ph:1,nav:'Faisabilité',tag:'Phase 1 · Planification',
+ title:'Le projet est-il réalisable ?',
+ lead:'Avant de s’engager, on vérifie que le projet est réalisable sur trois plans. <b>Technique</b> : a-t-on les machines et les outils ? <b>Économique</b> : cela rapporte-t-il plus que cela coûte ? <b>Organisationnelle</b> : l’équipe a-t-elle les compétences et le temps ? Rangez chaque constat sur le bon plan.',
+ tip:'<b>Exemple (boulangerie).</b> « Le four ne rentre pas dans la boutique » est un problème technique. « La farine coûte plus cher que le prix de vente du pain » est un problème économique. « Personne ne sait faire du pain au levain » est un problème organisationnel. Pour relire les faits, ouvrez le « Dossier client », onglet « Constat sur place ».',
+ blocks:[{rows:[
+  R('s2a','Internet est coupé plusieurs heures par jour.',["Technique","Économique","Organisationnelle"],"Technique","Cela touche le fonctionnement du système : il faudra prévoir un mode hors connexion."),
+  R('s2b','Le projet coûte '+COUT+' FCFA pour un budget de '+BUDGET+' FCFA.',["Technique","Économique","Organisationnelle"],"Économique","On compare un coût à un budget."),
+  R('s2c','Les préparateurs n’ont jamais utilisé de logiciel de gestion.',["Technique","Économique","Organisationnelle"],"Organisationnelle","C’est une question de compétences et d’accompagnement du changement, pas de technologie."),
+  R('s2d','Les deux ordinateurs fonctionnent sous Windows 10 avec 4 Go de mémoire.',["Technique","Économique","Organisationnelle"],"Technique","Le logiciel devra être assez léger pour tourner sur ces machines."),
+  R('s2e','Les pertes évitées rembourseront le projet en moins d’un an.',["Technique","Économique","Organisationnelle"],"Économique","C’est un argument de rentabilité."),
+  R('s2f','La pharmacienne n’est disponible que 2 heures par semaine.',["Technique","Économique","Organisationnelle"],"Organisationnelle","La validation des besoins dépend de la disponibilité du client.")
+ ]}]},
+
+{id:'s3',ph:1,nav:'Risques',tag:'Phase 1 · Planification',
+ title:'Que peut-il mal tourner, et que fait-on pour l’éviter ?',
+ lead:'Un risque est un problème qui pourrait arriver et faire échouer le projet. Pour chacun, on prévoit dès le départ une solution. Reliez chaque risque à la solution qui lui correspond.',
+ tip:'<b>Exemple (boulangerie).</b> Risque : « le four tombe en panne ». Solution : « prévoir un four de secours ». <b>Attention :</b> une des cinq solutions proposées ne correspond à aucun risque de la liste.',
+ blocks:[{rows:(function(){
+   var M=["Prévoir un mode hors connexion avec synchronisation au retour d’internet","Former l’équipe en deux demi-journées et désigner un référent parmi les préparateurs","Nettoyer et dédoublonner le fichier Excel avant de l’importer","Fixer à l’agenda une validation hebdomadaire de 2 heures avec la pharmacienne","Acheter deux ordinateurs plus puissants"];
+   return [
+   R('s3a','Risque : coupures d’internet pendant les heures d’ouverture.',M,M[0],"Un système qui doit fonctionner hors connexion règle le problème à la source.",{t:'sel'}),
+   R('s3b','Risque : l’équipe ne sait pas se servir d’un logiciel de gestion.',M,M[1],"La formation et un référent interne réduisent le risque de rejet.",{t:'sel'}),
+   R('s3c','Risque : le stock initial est faux parce que le fichier Excel est incohérent.',M,M[2],"Un logiciel neuf rempli de données fausses donne un stock faux dès le premier jour.",{t:'sel'}),
+   R('s3d','Risque : la pharmacienne n’a pas le temps de valider les besoins.',M,M[3],"Un rendez-vous fixe protège le calendrier des validations.",{t:'sel'})];
+ })()}]},
+
+{id:'s4',ph:1,nav:'Décision',tag:'Phase 1 · Planification',
+ title:'Faut-il se lancer ? Le calcul décide',
+ lead:'La planification se termine par une décision : « go » (on lance le projet) ou « no-go » (on l’arrête). Pour décider, on compare ce que le projet coûte et ce qu’il fait gagner. Deux petits calculs, puis votre décision.',
+ tip:'<b>Exemple (boulangerie).</b> Un four coûte 600 000 FCFA et fait gagner 100 000 FCFA par mois : il est remboursé en 600 000 ÷ 100 000 = 6 mois. C’est le « retour sur investissement ». <b>Hypothèses du client :</b> les pertes de péremption baissent de 70 % (elles valent 1 800 000 FCFA par an) et les ventes manquées de 50 % (elles valent 2 400 000 FCFA par an). Coût du projet : '+COUT+' FCFA.',
+ blocks:[{h:'Calculez',rows:[
+  R('s4a','Gain annuel attendu, en FCFA (70 % de 1 800 000 + 50 % de 2 400 000).',null,"2 460 000","70 % de 1 800 000 donne 1 260 000 ; 50 % de 2 400 000 donne 1 200 000 ; le total fait 2 460 000.",{t:'num',unit:'FCFA',ok:function(n){return n===2460000;}}),
+  R('s4b','Délai de retour sur investissement, en mois (coût du projet ÷ gain par mois), arrondi au mois supérieur.',null,"9","Gain par mois : 2 460 000 ÷ 12 = 205 000. Et 1 800 000 ÷ 205 000 donne 8,8 mois, soit 9 mois.",{t:'num',unit:'mois',ok:function(n){return n>=8.5&&n<=9.5;}})
+ ]},{h:'Décidez',rows:[
+  R('s4c','Au vu du budget ('+BUDGET+' FCFA), du retour sur investissement et des risques maîtrisés, quelle est la décision ?',["Go","Reporter","No-go"],"Go","Le coût rentre dans le budget, le projet est remboursé en moins d’un an et chaque risque a une mesure. Le go est justifié.")
+ ]}]},
+
+{id:'s5',ph:2,nav:'Besoins',tag:'Phase 2 · Analyse des besoins',
+ title:'Que demande l’utilisateur : une action, une qualité, ou autre chose ?',
+ lead:'L’analyse commence par trier les phrases des utilisateurs en trois groupes. <b>Fonctionnelle</b> : ce que le logiciel fait (une action). <b>Non fonctionnelle</b> : la qualité attendue (vitesse, marche sans internet, données protégées). <b>Hors périmètre</b> : cela ne concerne pas ce logiciel.',
+ tip:'<b>Exemple (boulangerie).</b> « La caisse doit calculer la monnaie » est une action : fonctionnelle. « Elle doit répondre en 1 seconde » est une qualité : non fonctionnelle. « Je veux ouvrir une deuxième boutique » ne concerne pas la caisse : hors périmètre. Les phrases ci-dessous viennent du « Dossier client », onglet « Entretiens ».',
+ blocks:[{rows:(function(){
+  var O=["Fonctionnelle","Non fonctionnelle","Hors périmètre"];
+  return [
+  R('s5a','« Je veux être prévenue 90 jours avant la péremption de chaque lot. »',O,O[0],"C’est une fonction : le système calcule et signale les lots proches de la péremption.",{sub:'Dr Traoré'}),
+  R('s5b','« Quand je scanne un produit, le prix doit s’afficher en moins de 2 secondes. »',O,O[1],"C’est une exigence de performance : on parle de temps de réponse, pas d’une fonction.",{sub:'Mariam'}),
+  R('s5c','« Quand je reçois une commande, le stock doit se mettre à jour tout seul. »',O,O[0],"C’est une fonction : enregistrer une réception et modifier le stock.",{sub:'Yao'}),
+  R('s5d','« Le logiciel doit continuer à fonctionner quand internet est coupé. »',O,O[1],"C’est une exigence de disponibilité.",{sub:'Dr Traoré'}),
+  R('s5e','« L’an prochain, je compte ouvrir une deuxième pharmacie à Bouaké. »',O,O[2],"Ce n’est pas une exigence du logiciel de cette pharmacie. On le note pour plus tard, mais il sort du périmètre.",{sub:'Dr Traoré'}),
+  R('s5f','« Je veux voir la liste des produits sous le seuil minimum pour passer commande. »',O,O[0],"C’est une fonction : produire une liste à partir des seuils.",{sub:'Yao'}),
+  R('s5g','« Les données de ventes doivent être sauvegardées chaque soir. »',O,O[1],"C’est une exigence de fiabilité des données : elle dit comment le système protège l’information.",{sub:'Dr Traoré'}),
+  R('s5h','« Je dois pouvoir annuler une vente saisie par erreur. »',O,O[0],"C’est une fonction : annuler une vente.",{sub:'Mariam'})];
+ })()}]},
+
+{id:'s6',ph:2,nav:'Ambiguïtés',tag:'Phase 2 · Analyse des besoins',
+ title:'Remplacer les mots vagues par des faits contrôlables',
+ lead:'Des mots comme « rapide », « simple » ou « bientôt » ne veulent pas dire la même chose pour tout le monde, et cela provoque des disputes à la livraison. Une exigence bien écrite contient un chiffre ou un fait que l’on peut contrôler. Choisissez la phrase qui remplace le mot vague.',
+ tip:'<b>Exemple (boulangerie).</b> « Le pain doit être bien cuit » devient « le pain cuit 25 minutes à 220 degrés ». <b>Test :</b> si deux personnes contrôlent la phrase séparément, elles doivent arriver au même résultat.',
+ blocks:[{rows:[
+  R('s6a','« Le logiciel doit être rapide. »',["Le logiciel doit être très rapide.","L’affichage du prix après le scan prend moins de 2 secondes dans 95 % des cas.","Le logiciel utilise la technologie la plus performante."],"L’affichage du prix après le scan prend moins de 2 secondes dans 95 % des cas.","La mesure (2 secondes), le moment (après le scan) et le seuil de réussite (95 %) sont donnés.",{t:'list',sub:'Dr Traoré'}),
+  R('s6b','« Le logiciel doit être simple à utiliser. »',["Le logiciel doit être facile.","Le logiciel doit avoir une interface moderne.","Un préparateur débutant enregistre une vente complète en moins d’une minute après deux heures de formation."],"Un préparateur débutant enregistre une vente complète en moins d’une minute après deux heures de formation.","On peut organiser l’essai avec un débutant et chronométrer.",{t:'list',sub:'Mariam'}),
+  R('s6c','« Le logiciel doit alerter pour les produits qui vont bientôt périmer. »',["Le système affiche chaque jour la liste des lots à moins de 90 jours de la péremption, triée par date.","Le système envoie des alertes régulièrement.","Le système informe l’utilisateur au bon moment."],"Le système affiche chaque jour la liste des lots à moins de 90 jours de la péremption, triée par date.","« Bientôt » devient 90 jours, valeur donnée par la pharmacienne. La fréquence et la forme de l’alerte sont précisées.",{t:'list',sub:'Yao'})
+ ]}]},
+
+{id:'s7',ph:2,nav:'User stories',tag:'Phase 2 · Analyse des besoins',
+ title:'Écrire un besoin du point de vue de l’utilisateur',
+ lead:'Une <b>user story</b> est une phrase courte qui décrit un besoin : « En tant que [qui], je veux [quoi], afin de [pourquoi]. » On y ajoute des <b>critères d’acceptation</b> : des vérifications précises qui prouvent que le besoin est satisfait.',
+ tip:'<b>Exemple (boulangerie).</b> « En tant que boulanger, je veux voir les pains invendus de la veille, afin de les solder. » Critère vérifiable : « un pain de la veille apparaît dans la liste ». Critère non vérifiable : « la liste est jolie ».',
+ blocks:[{h:'Composez la story sur l’alerte de péremption',rows:[
+  R('s7a','En tant que…',["le fournisseur","la pharmacienne titulaire","la caissière"],"la pharmacienne titulaire","C’est elle qui perd de l’argent sur les lots périmés et qui décide du retour au fournisseur.",{t:'sel'}),
+  R('s7b','je veux…',["voir la liste des lots à moins de 90 jours de la péremption","modifier le prix des produits","imprimer le ticket de caisse"],"voir la liste des lots à moins de 90 jours de la péremption","C’est l’action issue de l’entretien, reformulée à l’étape précédente.",{t:'sel'}),
+  R('s7c','afin de…',["gagner du temps à la caisse","agir avant que ces lots ne soient perdus (retour fournisseur, promotion)","utiliser une technologie récente"],"agir avant que ces lots ne soient perdus (retour fournisseur, promotion)","Le « afin de » donne la valeur : c’est lui qui relie la story à l’objectif de réduire les pertes.",{t:'sel'})
+ ]},{h:'Quels critères d’acceptation sont testables ?',note:'Pour chacun, dites si un testeur peut conclure « réussi » ou « échoué » sans interprétation.',rows:(function(){
+  var T=["Testable","Non testable"];
+  return [
+  R('s7d','Un lot qui expire dans 89 jours apparaît dans la liste.',T,T[0],"Cas de test précis avec un résultat attendu clair."),
+  R('s7e','Un lot qui expire dans 91 jours n’apparaît pas dans la liste.',T,T[0],"Test de la limite : il vérifie que le seuil de 90 jours est respecté."),
+  R('s7f','La liste est agréable à consulter.',T,T[1],"Chacun a son avis : aucun résultat attendu commun."),
+  R('s7g','La liste est triée de la date la plus proche à la plus lointaine.',T,T[0],"On regarde l’ordre des dates."),
+  R('s7h','Le système fonctionne correctement.',T,T[1],"« Correctement » ne dit rien de vérifiable.")];
+ })()}]},
+
+{id:'s8',ph:2,nav:'Priorités',tag:'Phase 2 · Analyse des besoins',
+ title:'Décider ce que l’on fait en premier',
+ lead:'On ne peut pas tout livrer en quatre mois. On classe donc chaque demande dans un de quatre groupes (méthode MoSCoW). <b>Doit</b> : indispensable, sans elle le projet échoue. <b>Devrait</b> : important, mais on peut s’en passer un temps. <b>Pourrait</b> : un petit plus. <b>Pas cette fois</b> : reporté à plus tard.',
+ tip:'<b>Contrainte :</b> avec le budget et le délai, l’équipe peut livrer <b>5 « Doit » au maximum</b>. Pour choisir, demandez-vous : cette demande aide-t-elle à atteindre l’un des trois objectifs (péremption, inventaire, ruptures) ?',
+ extra:function(){var n=0;STEPS[8].blocks[0].rows.forEach(function(r){if(S.ans[r.k]==='Doit')n++;});
+   return n>5?'Vous avez placé <b>'+n+'</b> exigences en « Doit » alors que la capacité est de 5. Il faut arbitrer : qu’est-ce qui peut attendre ?':'';},
+ blocks:[{rows:[
+  R('s8a','Enregistrer une vente et mettre le stock à jour.',MO,"Doit","Sans elle, le stock ne reflète pas la réalité : c’est le cœur du système."),
+  R('s8b','Enregistrer la réception d’une commande.',MO,"Doit","Sans elle, le stock n’augmente jamais."),
+  R('s8c','Afficher les lots à moins de 90 jours de la péremption.',MO,"Doit","Elle porte l’objectif principal : réduire les pertes de péremption."),
+  R('s8d','Lister les produits sous leur seuil minimum.',MO,"Doit","Elle porte l’objectif de réduire les ruptures."),
+  R('s8e','Fonctionner sans internet.',MO,"Doit","Internet est coupé tous les jours : sans mode hors connexion, le système est inutilisable."),
+  R('s8f','Annuler une vente saisie par erreur.',MO,"Devrait","Important, mais la correction peut se faire à la main au début."),
+  R('s8g','Sauvegarder les données chaque soir.',MO,"Devrait","Utile, mais en première version une copie manuelle suffit, et la capacité est limitée à 5 « Doit »."),
+  R('s8h','Afficher le prix en moins de 2 secondes après le scan.',MO,"Devrait","Confortable à la caisse, mais le système reste utilisable sans cette performance."),
+  R('s8i','Tableau de bord des ventes par mois.',MO,"Pourrait","Du confort : il n’aide pas à atteindre les objectifs."),
+  R('s8j','Envoyer des SMS de rappel aux clients.',MO,"Pas cette fois","Personne ne l’a demandé comme besoin : c’est une idée à reporter.",{alt:["Pourrait"]})
+ ]}]},
+
+{id:'s9',ph:2,nav:'Arbitrage',tag:'Phase 2 · Analyse des besoins',
+ title:'Concilier deux demandes opposées, puis vérifier le lien avec les objectifs',
+ lead:'Deux utilisateurs peuvent demander des choses opposées. L’analyste ne choisit pas un camp : il cherche ce que chacun veut vraiment, propose une solution qui satisfait les deux, et la fait valider par le client. Ensuite, il vérifie que chaque objectif de départ est couvert par au moins une exigence. Ce lien objectif, exigence, test s’appelle la <b>traçabilité</b>.',
+ tip:'<b>Exemple (boulangerie).</b> Le patron veut fermer à 19 h, la vendeuse veut rester ouverte pour les clients qui sortent du travail. Le vrai besoin du patron : limiter les frais. Le vrai besoin de la vendeuse : ne pas perdre de ventes. Une solution : fermer à 19 h 30 avec une seule personne au comptoir.',
+ blocks:[{h:'Une contradiction',note:'Dr Traoré : « Chacun doit se connecter avec son code avant de vendre. » Mariam : « Je ne veux pas me connecter à chaque vente, aux heures de pointe ça me fait perdre du temps. »',rows:[
+  R('s9a','Quelle proposition répond aux deux besoins ?',[
+    "Donner raison à la pharmacienne : connexion avant chaque vente, puisque c’est elle la cliente.",
+    "Supprimer la connexion : la rapidité à la caisse passe avant tout.",
+    "Un code à 4 chiffres saisi une fois au début du service ; chaque vente est enregistrée au nom de la session ouverte. La pharmacienne valide.",
+    "Laisser les développeurs choisir lors de la programmation."],
+   "Un code à 4 chiffres saisi une fois au début du service ; chaque vente est enregistrée au nom de la session ouverte. La pharmacienne valide.",
+   "Le besoin de fond de la pharmacienne est la traçabilité, celui de Mariam la rapidité. Une connexion par service satisfait les deux, et la décision revient au client.",{t:'list'})
+ ]},{h:'Traçabilité',note:'Les trois objectifs de la phase 1 sont : O1 réduire les pertes de péremption, O2 ramener l’inventaire à 2 heures, O3 réduire les ruptures. Chaque objectif doit être couvert par au moins une exigence.',rows:[
+  R('s9b','Parmi vos exigences « Doit » (vente, réception, alerte péremption, seuil minimum, hors connexion), quel objectif n’est couvert par aucune ?',["O1 : péremption","O2 : inventaire","O3 : ruptures"],"O2 : inventaire","L’alerte couvre O1 ; vente, réception et seuil minimum couvrent O3. Rien dans la liste ne raccourcit l’inventaire."),
+  R('s9c','Quelle exigence faut-il ajouter pour couvrir cet objectif ?',[
+    "Le système produit la liste du stock théorique par rayon, à comparer avec le comptage physique.",
+    "Une application mobile pour les clients.",
+    "Un thème sombre pour l’écran de caisse."],
+   "Le système produit la liste du stock théorique par rayon, à comparer avec le comptage physique.",
+   "Elle relie directement l’exigence à l’objectif O2 : un inventaire guidé se fait plus vite.",{t:'list'})
+ ]}]},
+
+{id:'s10',ph:2,nav:'Droits',tag:'Phase 2 · Analyse des besoins',
+ title:'Qui a le droit de faire quoi ?',
+ lead:'Un logiciel doit savoir qui peut faire quelle action. Cela évite les erreurs et les fraudes. La règle est simple : chacun reçoit seulement les droits dont son travail a besoin. Ce qui touche à l’argent ou qui ne peut pas être défait reste à la pharmacienne.',
+ tip:'<b>Exemple (boulangerie).</b> La vendeuse encaisse les clients, mais seul le patron change les prix et ouvre le coffre. Chacun fait son travail, et personne ne peut abîmer ce qui ne le concerne pas.',
+ blocks:[{h:'Pour chaque action, qui doit avoir le droit de la faire ?',note:'Rappel : la pharmacienne est le Dr Traoré. Les préparateurs reçoivent les commandes. La caissière encaisse.',rows:(function(){
+  var W=["La pharmacienne seule","Pharmacienne et préparateurs","Pharmacienne et caissière","Tout le monde"];
+  return [
+  R('s10a','Modifier le prix d’un produit.',W,W[0],"Un prix modifié change l’argent encaissé : ce droit reste à la pharmacienne."),
+  R('s10b','Enregistrer une vente.',W,W[3],"C’est le travail de base : toute personne au comptoir doit pouvoir vendre, surtout aux heures de pointe."),
+  R('s10c','Annuler une vente saisie par erreur.',W,W[2],"La caissière corrige ses erreurs de caisse, la pharmacienne peut tout contrôler. Les préparateurs n’en ont pas besoin."),
+  R('s10d','Enregistrer la réception d’une commande.',W,W[1],"Ce sont les préparateurs qui reçoivent les cartons, sous le contrôle de la pharmacienne."),
+  R('s10e','Consulter la liste des lots proches de la péremption.',W,W[1],"Ceux qui commandent et retournent les produits en ont besoin. La caissière n’y gagne rien."),
+  R('s10f','Restaurer les données après une panne.',W,W[0],"Une restauration remplace les données actuelles : action grave, donc réservée à la pharmacienne.")];
+ })()}]},
+
+{id:'s11',ph:3,nav:'Dossier',final:true}
+];
+
+var SPEC=[
+['EX1','Le système enregistre une vente et met le stock à jour.','Fonctionnelle','Doit','Après la vente de 2 boîtes, le stock du produit baisse de 2.','O3'],
+['EX2','Le système enregistre la réception d’une commande et met le stock à jour.','Fonctionnelle','Doit','Une commande de 50 boîtes reçue augmente le stock de 50.','O3'],
+['EX3','Le système affiche chaque jour les lots à moins de 90 jours de la péremption, triés par date.','Fonctionnelle','Doit','Un lot à 89 jours apparaît ; un lot à 91 jours n’apparaît pas.','O1'],
+['EX4','Le système liste les produits sous leur seuil minimum.','Fonctionnelle','Doit','Un produit dont le stock passe sous le seuil apparaît dans la liste.','O3'],
+['EX5','Le système fonctionne sans internet et se synchronise au retour de la connexion.','Non fonctionnelle','Doit','Internet coupé 4 heures : toutes les ventes restent possibles.','O1, O3'],
+['EX6','Le système permet d’annuler une vente saisie par erreur.','Fonctionnelle','Devrait','Une vente annulée restitue les quantités au stock.','O3'],
+['EX7','Les données de ventes sont sauvegardées chaque soir.','Non fonctionnelle','Devrait','Après une panne, les données de la veille sont restaurées.','O1, O3'],
+['EX8','Le prix s’affiche en moins de 2 secondes après le scan, dans 95 % des cas.','Non fonctionnelle','Devrait','Sur 100 scans mesurés, au moins 95 affichent le prix en moins de 2 secondes.','O3'],
+['EX9','Un tableau de bord présente les ventes par mois.','Fonctionnelle','Pourrait','Le tableau affiche le total de chaque mois.','Confort'],
+['EX10','Envoi de SMS de rappel aux clients.','Fonctionnelle','Pas cette fois','Reporté à une version ultérieure.','Aucun'],
+['EX11','Un code à 4 chiffres ouvre la session de service ; chaque vente porte le nom de l’employé.','Fonctionnelle','Devrait','Une vente enregistrée affiche l’employé connecté ; une seule saisie du code par service.','Traçabilité'],
+['EX12','Le système produit la liste du stock théorique par rayon pour l’inventaire.','Fonctionnelle','Devrait','L’inventaire complet, comptage compris, dure 2 heures au maximum.','O2'],
+['EX13','Chaque rôle a les droits du tableau ci-dessous ; seule la pharmacienne modifie un prix ou restaure les données.','Non fonctionnelle','Devrait','Un préparateur qui tente de modifier un prix est refusé.','Traçabilité']
+];
+
+/* ============ État ============ */
+var MAXT=Infinity, SEUIL=0.8, HEARTS={1:5,2:8};
+function maxH(ph){return HEARTS[ph]||5;}
+var KEY='sdlc-activite1', S={step:0,ans:{},tries:{},name:'',h:{1:5,2:8},pen:{}};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.ans){S=sv;S.name=S.name||'';S.h=S.h||{1:5,2:8};S.pen=S.pen||{};}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+var ROWS={};
+STEPS.forEach(function(s){(s.blocks||[]).forEach(function(b){b.rows.forEach(function(r){ROWS[r.k]=r;r.step=s;});});});
+
+/* ============ Outils ============ */
+var $=function(id){return document.getElementById(id);};
+function T(s){return String(s).replace(/ ([:;?!»])/g,'\u00A0$1').replace(/« /g,'«\u00A0');}
+function num(v){var t=String(v).replace(/[\s\u00A0\u202F]/g,'');if(/^\d{1,3}([.,]\d{3})+$/.test(t))t=t.replace(/[.,]/g,'');else t=t.replace(',','.');var n=parseFloat(t);return isNaN(n)?null:n;}
+function judge(r){
+  var v=S.ans[r.k];
+  if(v==null||v==='')return 'empty';
+  if(r.t==='num'){var n=num(v);return n!==null&&r.ok(n)?'ok':'ko';}
+  if(v===r.a)return 'ok';
+  if(r.alt&&r.alt.indexOf(v)>-1)return 'alt';
+  return 'ko';
+}
+function hearts(ph){var v=S.h&&S.h[ph];return v==null?maxH(ph):v;}
+function locked(ph){return (ph===1||ph===2)&&hearts(ph)<=0;}
+function checked(s){return S.tries[s.id]>0||locked(s.ph);}
+function heartSVG(on,sz){return '<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" aria-hidden="true"><path d="M12 21s-9-6.2-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 5.8-9 12-9 12z" fill="'+(on?'#C0392B':'none')+'" stroke="'+(on?'#C0392B':'#9AA1AD')+'" stroke-width="2"/></svg>';}
+function heartsHTML(ph,sz){var n=hearts(ph),h='<span class="hearts" role="img" aria-label="Cœurs : '+n+' sur '+maxH(ph)+'">';for(var i=0;i<maxH(ph);i++)h+=heartSVG(i<n,sz);return h+'</span>';}
+function penalize(s){
+  var lost=0;
+  rowsOf(s).forEach(function(r){var j=judge(r);if(j==='ok'||j==='alt')return;var key=S.ans[r.k]||'(vide)';if(S.pen[r.k]===key)return;S.pen[r.k]=key;lost++;});
+  S.h[s.ph]=Math.max(0,hearts(s.ph)-lost);S.last={id:s.id,lost:lost};
+}
+function unlocked(i){
+  if(i<=0)return true;
+  if(!S.name.trim())return false;
+  for(var k=1;k<i&&k<11;k++){if(!(S.tries[STEPS[k].id]>0)&&!locked(STEPS[k].ph))return false;}
+  return true;
+}
+function rowsOf(s){var o=[];(s.blocks||[]).forEach(function(b){o=o.concat(b.rows);});return o;}
+function stepScore(s){var n=0;rowsOf(s).forEach(function(r){var j=judge(r);if(j==='ok'||j==='alt')n++;});return n;}
+function stepDone(s){return checked(s)&&stepScore(s)===rowsOf(s).length;}
+
+/* ============ Rendu ============ */
+function ctl(r,lk){var dis=lk?' disabled':'';
+  var v=S.ans[r.k]||'',h='';
+  if(r.t==='num'){
+    return '<input class="num" type="text" inputmode="decimal" data-k="'+r.k+'" value="'+v.replace(/"/g,'&quot;')+'" aria-label="Votre réponse"'+dis+'><span class="unit">'+r.unit+'</span>';
+  }
+  if(r.t==='sel'){
+    h='<select data-k="'+r.k+'" aria-label="Votre choix"'+dis+'><option value="">Choisir une réponse</option>';
+    r.o.forEach(function(o,i){h+='<option value="'+i+'"'+(o===v?' selected':'')+'>'+T(o)+'</option>';});
+    return h+'</select>';
+  }
+  h='<div class="opts'+(r.t==='list'?' list':'')+'" role="group">';
+  r.o.forEach(function(o,i){h+='<button class="opt'+(o===v?' on':'')+'" data-k="'+r.k+'" data-i="'+i+'" aria-pressed="'+(o===v)+'"'+dis+'>'+T(o)+'</button>';});
+  return h+'</div>';
+}
+function fb(r,s){
+  var j=judge(r),h='';
+  var lab=j==='ok'?'Correct.':j==='alt'?'Acceptable.':j==='empty'?'Pas de réponse.':'À revoir.';
+  h='<p><b>'+lab+'</b> '+T(r.why)+'</p>';
+  if(j==='alt')h+='<p class="exp">Réponse de référence : '+T(r.a)+'</p>';
+  if((j==='ko'||j==='empty')&&locked(s.ph))h+='<p class="exp">Réponse attendue : '+T(r.a)+(r.unit?' '+r.unit:'')+'</p>';
+  return h;
+}
+function rowHTML(r,s){
+  var done=checked(s),j=done?judge(r):'',cls='row'+(done?' '+(j==='empty'?'ko':j):'');
+  return '<div class="'+cls+'" data-row="'+r.k+'"><p class="q">'+(r.sub?'<small>'+r.sub+'</small>':'')+T(r.q)+'</p>'+ctl(r,locked(s.ph))+'<div class="fb">'+(done?fb(r,s):'')+'</div></div>';
+}
+
+function pathHTML(){
+  var G=[['Départ',[0]],['Phase 1 · Planification',[1,2,3,4],1],['Phase 2 · Analyse',[5,6,7,8,9,10],2],['Livrable',[11]]],h='';
+  G.forEach(function(g){
+    h+='<div class="grp"><small>'+g[0]+'</small>'+(g[2]?heartsHTML(g[2],14):'')+'<div>';
+    g[1].forEach(function(i){var s=STEPS[i];
+      var c=i===S.step?'cur':(stepDone(s)?'done':'');
+      h+='<button class="'+c+'" data-go="'+i+'"'+(i===S.step?' aria-current="step"':'')+(unlocked(i)?'':' disabled')+'>'+(i>0&&i<11?i+'. ':'')+s.nav+'</button>';});
+    h+='</div></div>';
+  });
+  $('path').innerHTML=h;
+}
+
+function introHTML(){
+  return '<span class="tag">Situation d’apprentissage</span>'+
+  '<h2>Pharmacie La Providence : du constat aux spécifications</h2>'+
+  '<p class="lead">Vous êtes analyste junior chez <b>Atelier Logiciel</b>. Une pharmacienne de Yamoussoukro vous demande si un logiciel peut l’aider à réduire ses pertes. Vous allez parcourir les deux premières phases du cycle de vie, avec ses vraies décisions.</p>'+
+  '<div class="card"><h3>Votre parcours, en 10 étapes</h3><ol class="steps">'+
+   '<li>Choisir des objectifs mesurables <em>Phase 1</em></li>'+
+   '<li>Évaluer la faisabilité <em>Phase 1</em></li>'+
+   '<li>Anticiper les risques <em>Phase 1</em></li>'+
+   '<li>Calculer la rentabilité et décider go ou no-go <em>Phase 1</em></li>'+
+   '<li>Trier les besoins exprimés <em>Phase 2</em></li>'+
+   '<li>Lever les ambiguïtés <em>Phase 2</em></li>'+
+   '<li>Écrire des user stories et leurs critères <em>Phase 2</em></li>'+
+   '<li>Prioriser avec MoSCoW <em>Phase 2</em></li>'+
+   '<li>Arbitrer et vérifier la traçabilité <em>Phase 2</em></li>'+
+   '<li>Définir qui a le droit de faire quoi <em>Phase 2</em></li>'+
+  '</ol><p>À la fin, vous obtenez le <b>dossier de spécifications</b> prêt à être remis au client.</p></div>'+
+  '<div class="tip"><b>Règles :</b> la phase 1 vous donne <b>5 cœurs</b> et la phase 2 en donne <b>8</b>. À chaque vérification, chaque erreur nouvelle vous fait perdre un cœur. Vous pouvez corriger et revérifier, mais quand les cœurs d’une phase sont épuisés, vos réponses de cette phase sont <b>figées</b> et vous gardez ce que vous aviez. L’activité est validée avec un score d’au moins <b>80 %</b>. Lisez bien avant de vérifier.</div>'+
+  '<h3 style="margin-top:1.6rem">Lisez le dossier du client</h3>'+
+  '<p class="lead" style="margin-top:0">Vous pourrez le rouvrir à tout moment avec le bouton « Dossier client » en haut de la page.</p>'+
+  dossier()+
+  '<div class="card"><h3>Avant de commencer</h3><label for="nm">Votre nom et prénom (ils apparaîtront sur votre fiche de résultats)</label><input id="nm" class="num name" type="text" autocomplete="name" value="'+S.name.replace(/"/g,'&quot;')+'"><div class="actions"><button class="btn" id="bStart" data-go="1"'+(S.name.trim()?'':' disabled')+'>Commencer l’étape 1</button></div></div>';
+}
+
+function stepHTML(s){
+  var h='<span class="tag">'+s.tag+'</span><h2>'+T(s.title)+'</h2><p class="lead">'+T(s.lead)+'</p>';
+  h+='<div class="hbar">'+heartsHTML(s.ph,26)+'<span><b>'+hearts(s.ph)+' cœur'+(hearts(s.ph)>1?'s':'')+' sur '+maxH(s.ph)+'</b> pour cette phase. Chaque erreur relevée à la vérification fait perdre un cœur. À zéro, vos réponses de la phase sont figées.</span></div>';
+  if(s.tip)h+='<div class="tip">'+T(s.tip)+'</div>';
+  s.blocks.forEach(function(b){
+    h+='<div class="block">'+(b.h?'<h3>'+T(b.h)+'</h3>':'')+(b.note?'<p class="note">'+T(b.note)+'</p>':'');
+    b.rows.forEach(function(r){h+=rowHTML(r,s);});
+    h+='</div>';
+  });
+  var n=rowsOf(s).length,sc=stepScore(s),t=S.tries[s.id]||0;
+  h+='<div class="actions">'+(locked(s.ph)?'<p><b>Vos cœurs sont épuisés pour cette phase.</b> Vos réponses sont figées et les bonnes réponses s’affichent : passez à la suite.</p>':'<button class="btn" id="bCheck">'+(t?'Vérifier à nouveau':'Vérifier mes réponses')+'</button>')+'</div><div id="res">'+(t||locked(s.ph)?resHTML(s):'')+'</div>';
+  return h;
+}
+function resHTML(s){
+  var n=rowsOf(s).length,sc=stepScore(s),full=sc===n,x=s.extra?s.extra():'';
+  var h='<div class="result '+(full&&!x?'good':'part')+'"><b>'+sc+' réponse'+(sc>1?'s':'')+' correcte'+(sc>1?'s':'')+' sur '+n+'.</b> ';
+  h+=full?'Étape réussie : vous pouvez passer à la suivante.':'Relisez les explications, corrigez ce qui est en rouge et vérifiez à nouveau.';
+  if(S.last&&S.last.id===s.id)h+='<br>'+(S.last.lost?'Vous avez perdu <b>'+S.last.lost+' cœur'+(S.last.lost>1?'s':'')+'</b>. ':'Aucun cœur perdu. ')+'Il vous en reste <b>'+hearts(s.ph)+'</b> pour cette phase.';
+  if(locked(s.ph))h+='<br><b>Cœurs épuisés : vos réponses de cette phase sont figées.</b>';
+  if(x)h+='<br>'+x;
+  return h+'</div>';
+}
+
+/* ---------- Dossier final ---------- */
+function totalScore(){var a=0,b=0,pa=[0,0,0,0,0];STEPS.forEach(function(s){if(!s.blocks)return;var n=rowsOf(s).length,sc=checked(s)?stepScore(s):0;a+=sc;b+=n;pa[s.ph]+=sc;pa[s.ph+2]+=n;});return {a:a,b:b,p1:[pa[1],pa[3]],p2:[pa[2],pa[4]]};}
+function today(){return new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});}
+function shown(r){return r.t==='num'?(S.ans[r.k]||'(vide)')+' '+r.unit:(S.ans[r.k]||'(vide)');}
+function reportHTML(){
+  var h='<div class="card rep"><h3>Fiche de résultats détaillée</h3><div class="tw"><table><thead><tr><th>Étape</th><th>Question</th><th>Réponse de l’apprenant</th><th>Résultat</th></tr></thead><tbody>';
+  STEPS.forEach(function(s){if(!s.blocks)return;rowsOf(s).forEach(function(r){var j=judge(r),ok=j==='ok'||j==='alt';
+    h+='<tr><td>'+s.nav+'</td><td>'+T(r.q)+'</td><td>'+T(shown(r))+'</td><td class="'+(ok?'ok':'ko')+'">'+(j==='ok'?'Correct':j==='alt'?'Acceptable':'À revoir')+'</td></tr>';});});
+  return h+'</tbody></table></div></div>';
+}
+function textReport(){
+  var sc=totalScore(),t='Activité 1 SDLC : '+S.name+' ('+today()+')\n'+(sc.a>=Math.ceil(SEUIL*sc.b)?'VALIDÉE':'NON VALIDÉE')+' (seuil 80 %)\nScore : '+sc.a+'/'+sc.b+' (Planification '+sc.p1[0]+'/'+sc.p1[1]+', Analyse '+sc.p2[0]+'/'+sc.p2[1]+')\n';
+  STEPS.forEach(function(s){if(s.blocks)t+='- '+s.nav+' : '+stepScore(s)+'/'+rowsOf(s).length+'\n';});
+  t+='Cœurs restants : phase 1 '+hearts(1)+'/5, phase 2 '+hearts(2)+'/8\n';
+  return t;
+}
+function finalHTML(){
+  var sc=totalScore(),pct=Math.round(100*sc.a/sc.b),need=Math.ceil(SEUIL*sc.b),ok=sc.a>=need;
+  var msg=ok?'Les deux phases sont maîtrisées.':'Relisez les explications des étapes où des réponses sont en rouge, puis revoyez le cours.';
+  var h='<span class="tag">Livrable</span><h2>Votre dossier de spécifications</h2><p class="idline"><b>Apprenant : '+(S.name||'non renseigné').replace(/</g,'&lt;')+'</b> · '+today()+'</p>'+
+  '<div class="result '+(ok?'good':'part')+'"><b style="font-size:1.4rem">'+(ok?'Activité validée':'Activité non validée')+'</b><br><b>Score : '+sc.a+' sur '+sc.b+' ('+pct+' %).</b> Seuil de validation : 80 %, soit '+need+' réponses correctes. Cœurs restants : phase 1, '+hearts(1)+' sur 5 ; phase 2, '+hearts(2)+' sur 8. Planification : '+sc.p1[0]+' sur '+sc.p1[1]+'. Analyse : '+sc.p2[0]+' sur '+sc.p2[1]+'.<br>'+msg+'</div>'+
+  '<div class="card"><h3>Livrable de la phase 1 : plan de projet</h3><div class="kv">'+
+   '<div><h4>Décision</h4>Go. Budget '+BUDGET+' FCFA, coût '+COUT+' FCFA, retour sur investissement en 9 mois, livraison en 4 mois.</div>'+
+   '<div><h4>Objectifs mesurables</h4><ul><li>O1 : pertes de péremption −70 % en 12 mois</li><li>O2 : inventaire de 2 jours à 2 heures dès le 3e mois</li><li>O3 : ruptures −50 % sur les 100 produits les plus vendus</li></ul></div>'+
+   '<div><h4>Faisabilité</h4>Technique : machines modestes et coupures d’internet. Économique : rentable. Organisationnelle : équipe novice, client peu disponible.</div>'+
+   '<div><h4>Tâches de lancement (faites une fois, par l’équipe)</h4><ul><li>Mois 1 : nettoyer le fichier Excel (Yao, avec le Dr Traoré)</li><li>Mois 3 : importer le stock nettoyé dans le logiciel</li><li>Mois 4 : deux demi-journées de formation, Yao comme référent</li><li>Chaque semaine : validation de 2 h avec le Dr Traoré</li><li>Fin du mois 4 : essai final par Mariam et Yao</li></ul></div>'+
+   '<div><h4>Risques et mesures</h4><ul><li>Coupures : mode hors connexion</li><li>Équipe novice : formation et référent</li><li>Excel incohérent : nettoyage avant import</li><li>Client indisponible : validation hebdomadaire de 2 h</li></ul></div>'+
+  '</div></div>'+
+  '<div class="card"><h3>Livrable de la phase 2 : exigences priorisées et traçables</h3><p>Chaque ligne relie un objectif de la phase 1 à une exigence et à un critère d’acceptation : c’est la <b>traçabilité</b> vue en cours. Comparez ce document de référence à vos réponses.</p>'+
+  '<div class="tw"><table><thead><tr><th>N°</th><th>Exigence</th><th>Type</th><th>Priorité</th><th>Critère d’acceptation</th><th>Objectif</th></tr></thead><tbody>';
+  SPEC.forEach(function(r){h+='<tr><td class="p">'+r[0]+'</td><td>'+T(r[1])+'</td><td>'+r[2]+'</td><td class="p">'+r[3]+'</td><td>'+T(r[4])+'</td><td>'+r[5]+'</td></tr>';});
+  h+='</tbody></table></div>'+
+  '<h3 style="margin-top:1.4rem">Qui a le droit de faire quoi</h3><div class="tw"><table><thead><tr><th>Action</th><th>Qui peut la faire</th></tr></thead><tbody>';
+  rowsOf(STEPS[10]).forEach(function(r){h+='<tr><td>'+T(r.q)+'</td><td class="p">'+r.a+'</td></tr>';});
+  h+='</tbody></table></div>'+
+  '<p class="tip" style="margin-top:1rem"><b>Pour la suite :</b> ce dossier est validé par la pharmacienne. Il devient l’entrée de la phase 3, la conception : l’architecture, le modèle de données et les écrans seront dérivés de ces exigences. Tout changement ultérieur devra repasser par cette validation.</p></div>'+
+  reportHTML()+'<div class="actions"><button class="btn" id="bPrint">Imprimer ou enregistrer en PDF</button><button class="btn alt" id="bCopy">Copier mon résultat</button><a class="btn alt" href="sdlc.html" style="text-decoration:none">Revoir le cours</a></div>';
+  return h;
+}
+
+function render(keepScroll){
+  var s=STEPS[S.step],h='';
+  pathHTML();
+  h=s.intro?introHTML():s.final?finalHTML():stepHTML(s);
+  if(!s.intro){
+    h+='<div class="nav"><button class="btn alt" data-go="'+(S.step-1)+'">Précédent</button>'+
+       (S.step<STEPS.length-1?'<button class="btn" data-go="'+(S.step+1)+'"'+(unlocked(S.step+1)?'':' disabled title="Cliquez d’abord sur « Vérifier mes réponses »"')+'>Suivant</button>':'<span></span>')+'</div>';
+  }
+  $('main').innerHTML=h;
+  if(!keepScroll)window.scrollTo(0,0);
+  save();
+}
+
+/* ============ Événements ============ */
+function clearRow(row){
+  row.className='row';
+  var f=row.querySelector('.fb');if(f)f.innerHTML='';
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var go=t.closest('[data-go]');
+  if(go){var gi=+go.getAttribute('data-go');if(!unlocked(gi))return;S.step=gi;render();return;}
+  var o=t.closest('.opt');
+  if(o){
+    var r=ROWS[o.getAttribute('data-k')];S.ans[r.k]=r.o[+o.getAttribute('data-i')];
+    [].forEach.call(o.parentNode.children,function(b){var on=b===o;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+    clearRow(o.closest('.row'));save();return;
+  }
+  var tab=t.closest('[data-tab]');
+  if(tab){
+    var d=tab.closest('.dossier'),i=+tab.getAttribute('data-tab');
+    [].forEach.call(d.querySelectorAll('[data-tab]'),function(b){b.setAttribute('aria-selected',b===tab);});
+    [].forEach.call(d.querySelectorAll('.pane'),function(p,k){p.classList.toggle('on',k===i);});
+    return;
+  }
+  if(t.id==='bCheck'){
+    var s=STEPS[S.step];if(locked(s.ph))return;
+    var miss=rowsOf(s).filter(function(r){return judge(r)==='empty';}).length;
+    if(miss){$('res').innerHTML='<div class="result part">Répondez d’abord à toutes les questions : il en reste '+miss+' sans réponse. Cela ne vous coûte aucun cœur.</div>';return;}
+    S.tries[s.id]=(S.tries[s.id]||0)+1;penalize(s);render(true);
+    var res=$('res');if(res)res.scrollIntoView({behavior:'smooth',block:'center'});return;
+  }
+  if(t.id==='bPrint'){window.print();return;}
+  if(t.id==='bCopy'){var tx=textReport();(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(function(){t.textContent='Résultat copié';},function(){prompt('Copiez ce texte :',tx);});return;}
+  if(t.id==='bClose'){$('dlg').close();return;}
+});
+document.addEventListener('change',function(e){
+  var t=e.target,k=t.getAttribute&&t.getAttribute('data-k');
+  if(!k||t.tagName!=='SELECT')return;
+  var r=ROWS[k];S.ans[k]=t.value===''?'':r.o[+t.value];clearRow(t.closest('.row'));save();
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='nm'){S.name=t.value;$('bStart').disabled=!S.name.trim();save();pathHTML();return;}
+  if(t.tagName==='INPUT'&&t.classList.contains('num')){S.ans[t.getAttribute('data-k')]=t.value;clearRow(t.closest('.row'));save();}
+});
+$('dlg').addEventListener('click',function(e){if(e.target===this)this.close();});
+
+render();
+})();
+</script>
+</body>
+</html>

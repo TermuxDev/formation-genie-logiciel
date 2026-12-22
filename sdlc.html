@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Cycle de Vie d’un Logiciel (SDLC) et l’Intelligence Artificielle</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F7F5;--card:#fff;--ink:#14181F;--ink2:#404856;--ink3:#6B7380;--line:#D9DCE1;--blue:#1F4FD1;--bluebg:#E8EEFC;--red:#B3361B;--redbg:#FBEAE6;--green:#17704A;--greenbg:#E5F3EC;--dark:#14181F;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:min(1.25vw,2.2222vh);}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--dark);}
+body{font-family:'Plus Jakarta Sans',system-ui,'Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;}
+button:focus-visible{outline:3px solid #E0A100;outline-offset:2px;}
+.slide{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:var(--bg);}
+.slide.active{display:flex;}
+.slide.dark{background:var(--dark);color:#fff;}
+.stage{position:relative;width:80rem;height:45rem;padding:2.4rem 3.5rem 4rem;display:flex;flex-direction:column;}
+h1{font-size:4rem;line-height:1.08;font-weight:800;letter-spacing:-.02em;}
+h2{font-size:2.5rem;line-height:1.15;font-weight:800;letter-spacing:-.015em;}
+h3{font-size:1.25rem;font-weight:700;margin-bottom:.8rem;}
+p{line-height:1.45;}
+.sub{font-size:1.25rem;color:var(--ink2);margin-top:.5rem;}
+
+.title .stage{justify-content:center;}
+.title p{font-size:1.6rem;color:#C9CED8;margin-top:1.5rem;max-width:48rem;}
+.title ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:3.5rem;}
+.title li{background:#222833;border-radius:.8rem;padding:1.2rem 1.4rem;font-size:1.15rem;line-height:1.45;}
+
+/* Diapositive cycle */
+.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:.6rem;margin-top:2.6rem;}
+.flow button{position:relative;background:var(--card);border:2px solid var(--line);border-radius:.8rem;height:8.4rem;padding:.6rem .3rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;font-weight:700;font-size:1rem;}
+.flow button b{font-size:2rem;color:var(--blue);line-height:1;}
+.flow button.on{background:var(--blue);border-color:var(--blue);color:#fff;}
+.flow button.on b{color:#fff;}
+.loop{display:block;width:100%;height:3.6rem;}
+.loop-t{text-align:center;color:var(--ink3);font-size:1.05rem;}
+.detail{margin-top:1.4rem;background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.6rem 2rem;flex:1;}
+.detail h3{font-size:1.7rem;color:var(--blue);}
+.detail p{font-size:1.35rem;}
+.detail .btn{margin-top:1.1rem;}
+.btn{background:var(--blue);color:#fff;border-radius:2rem;padding:.6rem 1.4rem;font-weight:700;font-size:1rem;}
+
+/* Coût */
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:1.2rem;height:21rem;margin-top:1.8rem;align-items:end;border-bottom:2px solid var(--ink);}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:.4rem;}
+.bar b{font-size:1.5rem;font-weight:800;color:var(--ink3);}
+.bar i{display:block;width:100%;background:#C9CDD4;border-radius:.4rem .4rem 0 0;transition:background .2s;}
+.bar.past i{background:#E3A99C;}
+.bar.on i{background:var(--red);}
+.bar.on b{color:var(--red);font-size:2rem;}
+.names{display:grid;grid-template-columns:repeat(7,1fr);gap:1.2rem;text-align:center;margin-top:.5rem;font-weight:600;font-size:.98rem;color:var(--ink2);}
+.readout{margin-top:1.1rem;background:var(--redbg);border-radius:.8rem;padding:.9rem 1.5rem;font-size:1.3rem;}
+.note{font-size:.85rem;color:var(--ink3);margin-top:.5rem;}
+
+/* Phases */
+.steps{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem;}
+.steps button{padding:.55rem .2rem;border-radius:.5rem;background:#E9EAEC;font-size:.92rem;font-weight:600;color:var(--ink3);}
+.steps button.done{color:var(--ink);}
+.steps button.cur{background:var(--dark);color:#fff;}
+.phase h2{margin-top:1.3rem;}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:1.2rem 0;}
+.tabs button{border:2px solid var(--line);background:var(--card);border-radius:.7rem;padding:.75rem;font-size:1.15rem;font-weight:700;}
+.tabs button[aria-selected="true"]{color:#fff;background:var(--blue);border-color:var(--blue);}
+.tabs button.t1[aria-selected="true"]{background:var(--green);border-color:var(--green);}
+.tabs button.t2[aria-selected="true"]{background:var(--red);border-color:var(--red);}
+.view{display:none;flex:1;min-height:0;}
+.view.on{display:flex;flex-direction:column;gap:1.2rem;}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.box{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.4rem 1.6rem;}
+.box p{font-size:1.3rem;}
+.io{display:grid;grid-template-columns:1fr 3rem 14rem 3rem 1fr;align-items:center;margin-top:auto;text-align:center;}
+.io>div{background:var(--bluebg);border-radius:.8rem;padding:.8rem 1rem;font-size:1.12rem;font-weight:600;min-height:5.6rem;display:flex;flex-direction:column;justify-content:center;}
+.io small{display:block;font-size:.85rem;color:var(--ink3);font-weight:600;margin-bottom:.25rem;}
+.io>.mid{background:var(--blue);color:#fff;font-size:1.25rem;font-weight:800;}
+.io svg{width:100%;height:1.4rem;}
+.cause{display:grid;grid-template-columns:1fr 3.4rem 1fr;flex:1;align-items:stretch;}
+.cause>svg{width:100%;height:2rem;align-self:center;}
+.col{display:flex;flex-direction:column;gap:.7rem;}
+.col h3{margin:0;}
+.col button{flex:1;text-align:left;border-radius:.8rem;padding:.7rem 1.2rem;font-size:1.18rem;line-height:1.4;background:var(--greenbg);border:2px solid transparent;transition:opacity .2s;}
+.mal .col button{background:var(--redbg);}
+.col button.sel{border-color:var(--green);font-weight:700;}
+.mal .col button.sel{border-color:var(--red);}
+.col.picking button:not(.sel){opacity:.4;}
+.kinds{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;}
+.kinds button{border-radius:2rem;padding:.45rem 1.1rem;border:2px solid var(--line);color:var(--ink3);font-weight:700;font-size:1rem;}
+.kinds button.on{background:var(--blue);border-color:var(--blue);color:#fff;}
+.kinds span{font-size:1.02rem;color:var(--ink2);margin-left:.5rem;}
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;flex:1;}
+.ai-grid .box.warn{background:var(--redbg);border-color:var(--redbg);}
+
+/* Synthèse */
+table{width:100%;border-collapse:collapse;margin-top:1.2rem;background:var(--card);}
+th,td{border:1px solid var(--line);padding:.62rem 1rem;text-align:left;font-size:1.05rem;line-height:1.35;}
+th{background:var(--dark);color:#fff;font-size:1rem;}
+tbody tr{cursor:pointer;}
+tbody tr:hover,tbody tr.on{background:var(--bluebg);}
+
+/* Quiz */
+.q{font-size:1.7rem;font-weight:700;line-height:1.4;background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.8rem 2rem;margin-top:1.6rem;min-height:9rem;display:flex;align-items:center;}
+.answers{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:1.2rem;}
+.answers button{background:var(--card);border:2px solid var(--line);border-radius:.8rem;padding:1.1rem .5rem;font-size:1.15rem;font-weight:700;}
+.answers button.ok{background:var(--green);border-color:var(--green);color:#fff;}
+.answers button.no{background:var(--redbg);border-color:var(--red);}
+.feedback{font-size:1.3rem;margin-top:1.2rem;min-height:4rem;}
+.quiz-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;font-weight:700;font-size:1.1rem;}
+
+/* Conclusion */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:2.4rem;}
+.cards article{background:#222833;border-radius:1rem;padding:1.8rem;min-height:22rem;transition:opacity .3s,background .3s;}
+.cards h3{font-size:1.9rem;line-height:1.2;}
+.cards p{font-size:1.25rem;color:#D5D9E0;}
+.cards article.hidden{opacity:.12;}
+.end{margin-top:auto;font-size:1.4rem;font-weight:700;}
+
+.hud{position:fixed;left:0;right:0;bottom:0;height:3.2rem;display:flex;justify-content:space-between;align-items:center;padding:0 3.5rem;font-size:.82rem;color:#7D8491;z-index:30;}
+.hud div{display:flex;gap:.6rem;align-items:center;}
+.hud button{border:1px solid currentColor;border-radius:2rem;padding:.3rem .9rem;font-weight:600;}
+#count{min-width:4.5rem;text-align:center;font-weight:700;}
+#progress{position:fixed;left:0;top:0;height:4px;background:var(--blue);z-index:40;transition:width .3s;}
+
+body.overview{overflow:auto;height:auto;}
+body.overview #deck{display:grid;grid-template-columns:repeat(4,22vw);gap:2vw;padding:4vh 3vw;justify-content:center;}
+body.overview .slide{display:block;position:relative;inset:auto;width:22vw;height:12.4vw;overflow:hidden;cursor:pointer;border-radius:.4rem;}
+body.overview .stage{width:80rem;height:45rem;transform:scale(.22);transform-origin:0 0;pointer-events:none;}
+body.overview .hud,body.overview #progress{display:none;}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;}}
+.thanks .stage{justify-content:center;align-items:center;text-align:center;}
+.thanks p{font-size:1.5rem;color:#C9CED8;margin-top:1.2rem;}
+.thanks address{font-style:normal;background:#222833;border-radius:1rem;padding:1.8rem 3.5rem;margin-top:3rem;display:flex;flex-direction:column;gap:.6rem;}
+.thanks strong{font-size:2rem;}
+.thanks span{font-size:1.7rem;}
+.by{display:flex;flex-direction:column;gap:.3rem;margin-top:2.6rem;font-size:1.15rem;color:#C9CED8;}
+.by strong{font-size:1.8rem;color:#fff;}
+.by a{color:#8AA8FF;font-weight:700;align-self:flex-start;}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<main id="deck">
+
+<section class="slide dark title">
+ <div class="stage">
+  <h1>Le Cycle de Vie d’un Logiciel (SDLC)</h1>
+  <p>Comment un logiciel est créé, étape par étape, et ce que l’Intelligence Artificielle change à chaque étape.</p>
+  <ul>
+   <li>Comprendre le rôle et la valeur de chacune des sept phases.</li>
+   <li>Voir ce qui se passe quand une phase est bien faite, ou négligée.</li>
+   <li>Situer l’apport de l’IA et les limites à surveiller.</li>
+  </ul>
+  <div class="by"><span>Présenté par</span><strong>DIOMANDE KEUWE MICKAEL</strong><span>Étudiant en Informatique, Génie Logiciel</span><a href="https://keuwemichael.netlify.app/" target="_blank" rel="noopener">keuwemichael.netlify.app</a></div>
+ </div>
+</section>
+
+<section class="slide" id="s-cycle">
+ <div class="stage">
+  <h2>Sept phases, dans l’ordre, puis on recommence</h2>
+  <p class="sub">Cliquez sur une phase pour voir son rôle.</p>
+  <div class="flow" id="flow"></div>
+  <svg class="loop" viewBox="0 0 730 40" preserveAspectRatio="none" aria-hidden="true"><path d="M678 2 V26 H52 V8" fill="none" stroke="#6B7380" stroke-width="2"/><path d="M46 12 L52 2 L58 12 Z" fill="#6B7380"/></svg>
+  <div class="loop-t">Les retours des utilisateurs alimentent la planification suivante</div>
+  <div class="detail"><h3 id="dName"></h3><p id="dRole"></p><button class="btn" id="dGo">Ouvrir cette phase</button></div>
+ </div>
+</section>
+
+<section class="slide" id="s-cost">
+ <div class="stage">
+  <h2>Plus une erreur est découverte tard, plus elle coûte cher</h2>
+  <p class="sub">Coût relatif de correction d’un défaut. Cliquez sur une barre.</p>
+  <div class="bars" id="bars"></div>
+  <div class="names" id="names"></div>
+  <div class="readout" id="readout"></div>
+  <p class="note">Ordres de grandeur illustratifs, inspirés des travaux de B. Boehm ; les valeurs réelles varient selon le contexte.</p>
+ </div>
+</section>
+
+<section class="slide" id="s-synth">
+ <div class="stage">
+  <h2>L’IA accélère, l’humain décide</h2>
+  <p class="sub">Plus une action est irréversible, plus la décision revient à un humain identifié.</p>
+  <table><thead><tr><th>Phase</th><th>Ce que l’on peut confier à l’IA</th><th>Ce qui reste humain</th></tr></thead><tbody id="tbody"></tbody></table>
+ </div>
+</section>
+
+<section class="slide" id="s-quiz">
+ <div class="stage">
+  <h2>À vous : dans quelle phase est le problème ?</h2>
+  <div class="q" id="q"></div>
+  <div class="answers" id="answers"></div>
+  <p class="feedback" id="feedback" aria-live="polite"></p>
+  <div class="quiz-foot"><span id="score"></span><button class="btn" id="qNext">Situation suivante</button></div>
+ </div>
+</section>
+
+<section class="slide dark" id="s-end">
+ <div class="stage">
+  <h2>Trois principes à retenir</h2>
+  <div class="cards" id="cards">
+   <article><h3>Corriger tôt</h3><p>Le coût d’une erreur croît à chaque phase franchie. La rigueur au début (cadrage, spécifications, conception) est l’investissement le plus rentable.</p></article>
+   <article><h3>Tracer et vérifier</h3><p>Chaque exigence doit pouvoir être suivie de l’objectif jusqu’au test. Ce qui n’est ni relu ni testé ne mérite pas la confiance, y compris ce que produit une IA.</p></article>
+   <article><h3>Superviser l’IA</h3><p>L’IA accélère chaque phase. L’ingénieur reste responsable des décisions, des livrables et de leurs conséquences.</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="slide dark thanks">
+ <div class="stage">
+  <h1>Merci de votre attention</h1>
+  <p>Merci pour votre écoute et votre participation. Place à vos questions.</p>
+  <address><strong>DIOMANDE KEUWE MICKAEL</strong><span>05 46 08 99 11</span></address>
+ </div>
+</section>
+</main>
+
+<div class="hud">
+ <span>Flèches ou Espace : avancer · Haut/Bas : changer de diapositive · G : toutes les diapositives · F : plein écran</span>
+ <div><button id="prev">Précédent</button><span id="count"></span><button id="next">Suivant</button></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var PHASES=[
+{
+  name:"Planification et étude de faisabilité", short:"Planification", cost:1,
+  costText:"Corriger un objectif ou une hypothèse : un échange et un document à amender.",
+  role:"Cadrer le projet avant d’écrire la moindre ligne de code : objectifs, périmètre, ressources, calendrier et risques, puis décider si l’investissement est justifié.",
+  value:"Elle fixe le cap de toutes les phases suivantes. Une faisabilité technique, économique et organisationnelle établie évite de financer un projet voué à l’échec.",
+  good:{practices:[
+    "Objectifs mesurables, avec indicateurs de réussite validés par les parties prenantes",
+    "Étude de faisabilité technique, économique et juridique documentée",
+    "Registre des risques assorti de plans de mitigation et de jalons réalistes"],
+   benefits:[
+    "Périmètre stable : moins de reprises lors de l’analyse et de la conception",
+    "Budget et calendrier crédibles, priorités claires pour toute l’équipe",
+    "Arbitrages rapides, car les critères de succès sont partagés"]},
+  bad:{symptoms:[
+    "Objectifs vagues du type « faire une application moderne »",
+    "Faisabilité survolée, estimations calquées sur le scénario optimiste",
+    "Aucun risque identifié, aucune hypothèse tracée"],
+   effects:[
+    "Dérive du périmètre dès l’analyse des besoins",
+    "Dérive budgétaire et retards, puis abandon de fonctionnalités en fin de projet",
+    "Produit livré sans valeur métier démontrable, ou projet annulé après investissement"]},
+  ai:{kinds:[0,1],
+    text:"L’IA générative synthétise des études de marché et des cahiers des charges. Des modèles prédictifs estiment charge et durée à partir de projets comparables, et aident à simuler des scénarios de risque.",
+    warn:"Une estimation de modèle extrapole le passé. Elle ne remplace ni l’arbitrage stratégique ni la connaissance du contexte : les hypothèses doivent être vérifiées par un humain."},
+  ia:"Synthèse de documents, estimation de charge à partir de projets comparables",
+  hu:"Arbitrage stratégique, engagement budgétaire et acceptation du risque"
+},
+{
+  name:"Analyse des besoins et spécifications", short:"Analyse", cost:3,
+  costText:"Reformuler une exigence : quelques heures de discussion et de réécriture.",
+  role:"Traduire les attentes des utilisateurs et du métier en exigences fonctionnelles et non fonctionnelles claires, vérifiables et priorisées, consignées dans les spécifications fonctionnelles.",
+  value:"Les spécifications forment le contrat commun entre le métier, la conception, le développement et les tests. Une exigence non ambiguë est une exigence testable.",
+  good:{practices:[
+    "Entretiens, ateliers et observation des utilisateurs réels",
+    "User stories dotées de critères d’acceptation vérifiables",
+    "Exigences priorisées (MoSCoW) et traçables jusqu’aux tests"],
+   benefits:[
+    "Conception alignée sur le besoin réel, sans interprétation",
+    "Cas de test dérivés directement des critères d’acceptation",
+    "Recette fluide : le client reconnaît ce qu’il a demandé"]},
+  bad:{symptoms:[
+    "Besoins recueillis en une seule réunion, sans validation écrite",
+    "Exigences ambiguës (« rapide », « convivial ») impossibles à mesurer",
+    "Contradictions entre services jamais arbitrées"],
+   effects:[
+    "Effet tunnel : l’écart avec le besoin n’apparaît qu’à la livraison",
+    "Développements à refaire, régressions en cascade à chaque changement",
+    "Recette conflictuelle et litiges sur ce qui était « prévu »"]},
+  ai:{kinds:[0],
+    text:"Reformulation de notes d’entretien en user stories, détection d’ambiguïtés et de contradictions, génération de critères d’acceptation et de cas limites à soumettre au métier.",
+    warn:"L’IA ignore les besoins non dits et peut inventer des exigences plausibles que personne n’a demandées. Chaque exigence doit être validée par un interlocuteur métier."},
+  ia:"Reformulation, détection d’ambiguïtés, brouillons de user stories",
+  hu:"Validation des exigences par le métier et priorisation"
+},
+{
+  name:"Conception et architecture logicielle", short:"Conception", cost:7,
+  costText:"Revoir un composant ou un contrat d’API : plusieurs modules à concevoir à nouveau.",
+  role:"Définir la structure du système : architecture, découpage en composants, modèle de données, interfaces (API), choix technologiques, exigences de sécurité et de performance.",
+  value:"L’architecture détermine la maintenabilité, la capacité de montée en charge et le coût d’évolution. Ses décisions structurantes sont les plus coûteuses à renverser.",
+  good:{practices:[
+    "Décisions d’architecture documentées, alternatives écartées comprises",
+    "Responsabilités séparées, interfaces et contrats d’API explicites",
+    "Modélisation (UML, C4) et analyse des menaces de sécurité et de charge"],
+   benefits:[
+    "Développement parallélisable : équipes autonomes sur des composants cohérents",
+    "Code testable par conception, grâce à un faible couplage",
+    "Évolutions localisées et dette technique maîtrisée"]},
+  bad:{symptoms:[
+    "Architecture improvisée au fil du code, sans documentation",
+    "Composants fortement couplés, logique métier dispersée",
+    "Sécurité et performance reportées à « plus tard »"],
+   effects:[
+    "Dette technique dès la première version",
+    "Tests laborieux : il faut démarrer tout le système pour vérifier un détail",
+    "Refonte coûteuse et goulots d’étranglement découverts en production"]},
+  ai:{kinds:[0,1],
+    text:"Proposition de schémas d’architecture et de modèles de données, comparaison d’options, génération de diagrammes, détection de couplages excessifs et de failles de conception connues.",
+    warn:"L’IA propose des patrons génériques, sans connaître vos contraintes d’exploitation, de coût et de compétences. L’arbitrage et sa justification restent ceux de l’architecte."},
+  ia:"Variantes d’architecture, diagrammes, comparaison d’options",
+  hu:"Décision d’architecture et compromis entre sécurité, coût et performance"
+},
+{
+  name:"Développement et implémentation", short:"Développement", cost:15,
+  costText:"Corriger le code : modification, revue et nouvelle intégration.",
+  role:"Transformer la conception en code exécutable : écriture, revue, versionnement et intégration continue du code source selon les standards de l’équipe.",
+  value:"C’est ici que la conception devient un produit. La qualité du code détermine la vitesse des évolutions futures et le nombre de défauts transmis aux tests.",
+  good:{practices:[
+    "Revues de code systématiques et standards de style partagés",
+    "Gestion de versions : branches courtes, commits atomiques",
+    "Intégration continue : compilation et tests unitaires à chaque modification"],
+   benefits:[
+    "Défauts détectés tôt, au coût de correction le plus faible",
+    "Code lisible et modulaire, donc tests et maintenance facilités",
+    "Livraisons fréquentes et prévisibles"]},
+  bad:{symptoms:[
+    "Code copié-collé, nommage approximatif, aucune revue",
+    "Branches de longue durée et fusions douloureuses",
+    "Secrets (clés, mots de passe) écrits en dur dans le dépôt"],
+   effects:[
+    "Dette technique cumulative : chaque correction en provoque une autre",
+    "Phase de tests saturée de défauts évitables, livraison repoussée",
+    "Vulnérabilités de sécurité et régressions fréquentes"]},
+  ai:{kinds:[0,2],
+    text:"Complétion et génération de code, écriture de tests unitaires, revue statique automatisée, explication de code existant. Des agents proposent des modifications sur plusieurs fichiers à partir d’un ticket.",
+    warn:"Un code généré peut être faux, obsolète ou vulnérable tout en paraissant cohérent. Il se relit, se teste et se comprend comme toute contribution : on répond de ce que l’on fusionne."},
+  ia:"Complétion de code, tests unitaires, revue statique",
+  hu:"Relecture, compréhension et responsabilité du code fusionné"
+},
+{
+  name:"Tests et assurance qualité (QA)", short:"Tests et QA", cost:30,
+  costText:"Défaut trouvé en test : diagnostic, correctif et nouvelle campagne de non-régression.",
+  role:"Vérifier que le logiciel respecte les spécifications (vérification) et répond au besoin réel (validation) : tests unitaires, d’intégration, de performance, de sécurité et de recette.",
+  value:"Les tests mesurent la confiance que l’on peut accorder au produit avant sa mise en production. Ils protègent contre les régressions et rendent les évolutions possibles.",
+  good:{practices:[
+    "Pyramide de tests : nombreux tests unitaires, intégration ciblée, peu de bout en bout",
+    "Tests de non-régression automatisés, exécutés à chaque changement",
+    "Critères de sortie définis, couverture suivie sur les parcours critiques"],
+   benefits:[
+    "Mise en production sereine : les risques sont connus et mesurés",
+    "Corrections rapides grâce à des défauts reproductibles",
+    "Refactorisation sans crainte, donc maintenance moins coûteuse"]},
+  bad:{symptoms:[
+    "Tests manuels tardifs, sans scénarios écrits",
+    "Environnement de test différent de la production",
+    "Seul le « chemin heureux » est vérifié"],
+   effects:[
+    "Régressions à chaque correction, défauts remontés par les utilisateurs",
+    "Pannes et incidents de sécurité en production",
+    "Équipes mobilisées en urgence, perte de confiance du client"]},
+  ai:{kinds:[0,1],
+    text:"Génération de cas limites et de jeux de données de test, rédaction de tests automatisés, priorisation des tests selon le risque de régression, détection d’anomalies de comportement.",
+    warn:"Un test généré peut valider le comportement actuel du code, erreurs comprises. L’IA ne définit pas ce qui est correct : le résultat attendu reste une responsabilité humaine."},
+  ia:"Cas limites, jeux de données, priorisation des tests",
+  hu:"Définition du résultat attendu et décision de mise en production : go ou no-go"
+},
+{
+  name:"Déploiement et mise en production", short:"Déploiement", cost:60,
+  costText:"Retour arrière, correctif en urgence, nouvelle livraison et communication aux utilisateurs.",
+  role:"Livrer le logiciel aux utilisateurs de façon contrôlée : empaquetage, configuration, migration des données, mise en production et plan de retour arrière.",
+  value:"Un logiciel non déployé ne produit aucune valeur. Un déploiement reproductible et automatisé réduit le risque de chaque livraison et permet de livrer plus souvent.",
+  good:{practices:[
+    "Pipeline CI/CD automatisé et infrastructure décrite sous forme de code",
+    "Déploiements progressifs (canari, bleu-vert) avec retour arrière éprouvé",
+    "Migrations de données répétées en préproduction"],
+   benefits:[
+    "Livraisons à faible risque, y compris en fin de semaine",
+    "Retour à la version précédente en quelques minutes en cas d’anomalie",
+    "Boucle de retour courte : les utilisateurs valident plus tôt"]},
+  bad:{symptoms:[
+    "Mise en production manuelle, guidée par une procédure orale",
+    "Configurations différentes d’un environnement à l’autre",
+    "Aucun plan de retour arrière"],
+   effects:[
+    "Indisponibilité du service et pertes de données lors des migrations",
+    "Livraisons rares et volumineuses, donc plus risquées",
+    "Interventions de nuit et épuisement des équipes"]},
+  ai:{kinds:[1,2],
+    text:"Génération de scripts de pipeline et de configuration d’infrastructure, évaluation du risque d’une livraison selon l’historique des changements, surveillance du déploiement progressif et déclenchement du retour arrière.",
+    warn:"Une automatisation qui agit sur la production exige des droits strictement limités, un journal d’audit et une validation humaine pour toute action irréversible."},
+  ia:"Scripts de pipeline, évaluation du risque, surveillance du déploiement",
+  hu:"Actions irréversibles, droits d’accès et plan de retour arrière"
+},
+{
+  name:"Maintenance, observabilité et évolution", short:"Maintenance", cost:100,
+  costText:"Incident en production : impact sur les utilisateurs, les données, l’image et le support.",
+  nextLabel:"Bénéfices sur le cycle suivant",
+  role:"Exploiter le logiciel en production : corriger les anomalies, adapter le produit au besoin, mesurer son comportement (journaux, métriques, traces) et réduire la dette technique.",
+  value:"La maintenance représente souvent la majeure partie du coût total d’un logiciel. L’observabilité transforme les incidents en apprentissage et alimente le cycle suivant.",
+  good:{practices:[
+    "Observabilité : journaux structurés, métriques, traces et alertes pertinentes",
+    "Gestion des incidents et analyse post-mortem sans recherche de coupable",
+    "Dette technique suivie et remboursée de façon planifiée"],
+   benefits:[
+    "Incidents détectés avant les utilisateurs et résolus plus vite",
+    "Retours du terrain réinjectés dans la planification",
+    "Base saine pour accueillir de nouvelles fonctionnalités"]},
+  bad:{symptoms:[
+    "Aucune supervision : ce sont les utilisateurs qui signalent les pannes",
+    "Journaux non structurés, impossibles à exploiter",
+    "Correctifs urgents livrés sans test ni documentation"],
+   effects:[
+    "Temps de résolution long et incidents qui se répètent",
+    "Dette technique croissante, évolutions de plus en plus lentes",
+    "Logiciel abandonné ou réécrit à grands frais"]},
+  ai:{kinds:[1,2],
+    text:"Analyse prédictive des journaux et détection d’anomalies, corrélation d’alertes, aide au diagnostic de cause racine, résumé d’incidents et proposition de correctifs ou de tickets.",
+    warn:"Une corrélation détectée n’est pas une cause établie. Les diagnostics d’un modèle se confrontent aux données réelles avant d’agir ; les faux positifs épuisent les équipes."},
+  ia:"Détection d’anomalies, corrélation d’alertes, résumés d’incidents",
+  hu:"Diagnostic de cause racine, priorités d’évolution et gestion de la dette technique"
+}
+];
+
+/* [ce que la phase reçoit, ce qu'elle produit] */
+var IO=[
+ ["Une idée, un besoin métier","Un plan de projet, un budget et une décision de lancer"],
+ ["Le plan et la parole des utilisateurs","Les spécifications (exigences vérifiables)"],
+ ["Les spécifications","L’architecture, le modèle de données et les API"],
+ ["Les plans de conception","Le code source, revu et intégré"],
+ ["Le code et les critères d’acceptation","Un rapport de tests et la liste des défauts"],
+ ["Une version validée","Le logiciel en service chez les utilisateurs"],
+ ["Le logiciel en service et les retours","Des correctifs et les priorités du cycle suivant"]];
+var KINDS=[["Générative","crée du texte, du code ou des schémas"],["Prédictive","estime à partir de données passées"],["Agentique","enchaîne elle-même des actions"]];
+/* [situation, numéro de phase (0 à 6), explication] */
+var QUIZ=[
+ ["Le client découvre à la livraison que l’application ne fait pas ce qu’il attendait.",1,"Le besoin a été mal recueilli et non validé : c’est l’analyse des besoins."],
+ ["Les mots de passe de la base de données sont écrits en dur dans le dépôt.",3,"C’est une faute d’implémentation, qu’une revue de code aurait dû arrêter."],
+ ["Une mise à jour tombe en panne et personne ne sait comment revenir en arrière.",5,"Le déploiement doit toujours prévoir un plan de retour arrière."],
+ ["Ce sont les utilisateurs qui préviennent l’équipe que le service est en panne.",6,"Sans supervision ni alertes, la maintenance est aveugle."]];
+
+var $=function(id){return document.getElementById(id);};
+function esc(s){return s.replace(/\s+([:;?!»])/g,'\u00A0$1').replace(/«\s+/g,'«\u00A0');}
+function all(root,sel){return [].slice.call(root.querySelectorAll(sel));}
+var ARROW='<svg viewBox="0 0 48 20" aria-hidden="true"><path d="M6 10H36" stroke="#6B7380" stroke-width="3"/><path d="M32 3 L44 10 L32 17 Z" fill="#6B7380"/></svg>';
+var deck=$('deck');
+
+/* ---------- Phases ---------- */
+function col(title,items){return '<div class="col"><h3>'+title+'</h3>'+items.map(function(t){return '<button>'+esc(t)+'</button>';}).join('')+'</div>';}
+PHASES.forEach(function(p,i){
+  var steps=PHASES.map(function(q,k){return '<button data-phase="'+k+'" class="'+(k<i?'done':(k===i?'cur':''))+'">'+(k+1)+'. '+q.short+'</button>';}).join('');
+  var tabs=['Rôle et valeur','Bien faite','Négligée','Avec l’IA'].map(function(t,k){return '<button class="t'+k+'" data-view="'+k+'">'+t+'</button>';}).join('');
+  var kinds=KINDS.map(function(k,j){return '<button class="'+(p.ai.kinds.indexOf(j)>-1?'on':'')+'" data-def="IA '+k[0].toLowerCase()+' : '+k[1]+'">'+k[0]+'</button>';}).join('');
+  $('s-synth').insertAdjacentHTML('beforebegin',
+   '<section class="slide phase" data-i="'+i+'"><div class="stage">'+
+   '<nav class="steps">'+steps+'</nav>'+
+   '<h2>'+esc(p.name)+'</h2>'+
+   '<div class="tabs" role="tablist">'+tabs+'</div>'+
+   '<div class="view"><div class="duo"><div class="box"><h3>Son rôle</h3><p>'+esc(p.role)+'</p></div><div class="box"><h3>Pourquoi elle compte</h3><p>'+esc(p.value)+'</p></div></div>'+
+     '<div class="io"><div><small>Ce qu’elle reçoit</small>'+IO[i][0]+'</div>'+ARROW+'<div class="mid">'+p.short+'</div>'+ARROW+'<div><small>Ce qu’elle produit</small>'+IO[i][1]+'</div></div></div>'+
+   '<div class="view"><div class="cause">'+col('Ce que l’on fait',p.good.practices)+ARROW+col('Ce que cela apporte',p.good.benefits)+'</div></div>'+
+   '<div class="view mal"><div class="cause">'+col('Ce que l’on observe',p.bad.symptoms)+ARROW+col('Ce que cela provoque',p.bad.effects)+'</div></div>'+
+   '<div class="view"><div class="kinds">'+kinds+'<span></span></div><div class="ai-grid"><div class="box"><h3>Ce que l’IA apporte</h3><p>'+esc(p.ai.text)+'</p></div><div class="box warn"><h3>Ce qu’il faut surveiller</h3><p>'+esc(p.ai.warn)+'</p></div></div></div>'+
+   '</div></section>');
+});
+
+/* ---------- Cycle et coûts ---------- */
+PHASES.forEach(function(p,i){
+  $('flow').insertAdjacentHTML('beforeend','<button><b>'+(i+1)+'</b>'+p.short+'</button>');
+  $('bars').insertAdjacentHTML('beforeend','<button class="bar"><b>×'+p.cost+'</b><i style="height:'+Math.max(p.cost,2)*0.82+'%"></i></button>');
+  $('names').insertAdjacentHTML('beforeend','<span>'+p.short+'</span>');
+  $('tbody').insertAdjacentHTML('beforeend','<tr data-phase="'+i+'"><td><b>'+(i+1)+'. '+p.short+'</b></td><td>'+esc(p.ia)+'</td><td>'+esc(p.hu)+'</td></tr>');
+});
+var flowBtns=all($('flow'),'button'), bars=all($('bars'),'.bar'), cards=all($('cards'),'article'), cycleSel=0;
+function showCycle(i){
+  cycleSel=i;
+  flowBtns.forEach(function(b,k){b.classList.toggle('on',k===i);});
+  $('dName').textContent=(i+1)+'. '+PHASES[i].name;
+  $('dRole').textContent=esc(PHASES[i].role);
+}
+function showCost(i){
+  bars.forEach(function(b,k){b.classList.toggle('on',k===i);b.classList.toggle('past',k<i);});
+  $('readout').textContent='Erreur trouvée en phase '+(i+1)+' (×'+PHASES[i].cost+') : '+esc(PHASES[i].costText);
+}
+function showView(slide,v){
+  all(slide,'.tabs button').forEach(function(b,k){b.setAttribute('aria-selected',k===v?'true':'false');});
+  all(slide,'.view').forEach(function(x,k){x.classList.toggle('on',k===v);});
+}
+function showCards(n){cards.forEach(function(c,k){c.classList.toggle('hidden',k>n);});}
+
+/* ---------- Quiz ---------- */
+var qi=0, score=0, answered=false;
+PHASES.forEach(function(p){$('answers').insertAdjacentHTML('beforeend','<button>'+p.short+'</button>');});
+var ans=all($('answers'),'button');
+function showQ(){
+  answered=false;
+  $('q').textContent=QUIZ[qi][0];
+  $('feedback').textContent='Demandez à la salle, puis cliquez sur la réponse proposée.';
+  $('score').textContent='Situation '+(qi+1)+' sur '+QUIZ.length+' · Bonnes réponses du premier coup : '+score;
+  $('qNext').textContent=qi===QUIZ.length-1?'Recommencer':'Situation suivante';
+  ans.forEach(function(b){b.className='';});
+}
+var missed=false;
+ans.forEach(function(b,k){b.addEventListener('click',function(){
+  if(answered){return;}
+  if(k===QUIZ[qi][1]){
+    answered=true;b.className='ok';if(!missed){score++;}
+    $('feedback').textContent='Oui. '+QUIZ[qi][2];
+    $('score').textContent='Situation '+(qi+1)+' sur '+QUIZ.length+' · Bonnes réponses du premier coup : '+score;
+  }else{missed=true;b.className='no';$('feedback').textContent='Pas tout à fait, essayez encore.';}
+});});
+$('qNext').addEventListener('click',function(){qi=(qi+1)%QUIZ.length;if(qi===0){score=0;}missed=false;showQ();});
+showQ();
+
+/* ---------- Navigation ---------- */
+var slides=all(deck,'.slide'), cur=0, step=0;
+function nSteps(s){return s.classList.contains('phase')?4:(s.id==='s-cycle'||s.id==='s-cost')?7:s.id==='s-end'?3:1;}
+function apply(){
+  var s=slides[cur];
+  if(s.classList.contains('phase')){showView(s,step);}
+  else if(s.id==='s-cycle'){showCycle(step);}
+  else if(s.id==='s-cost'){showCost(step);}
+  else if(s.id==='s-end'){showCards(step);}
+}
+function go(n,st){
+  cur=Math.max(0,Math.min(slides.length-1,n));step=st||0;
+  slides.forEach(function(s,i){s.classList.toggle('active',i===cur);});
+  $('count').textContent=(cur+1)+' / '+slides.length;
+  $('progress').style.width=(cur/(slides.length-1)*100)+'%';
+  apply();
+  if(history.replaceState){history.replaceState(null,'','#'+(cur+1)+(step?'.'+step:''));}
+}
+function next(){if(step<nSteps(slides[cur])-1){go(cur,step+1);}else if(cur<slides.length-1){go(cur+1,0);}}
+function prev(){if(step>0){go(cur,step-1);}else if(cur>0){go(cur-1,nSteps(slides[cur-1])-1);}}
+function phaseIndex(i){return slides.indexOf(deck.querySelector('.slide[data-i="'+i+'"]'));}
+
+slides.forEach(function(s){
+  if(s.classList.contains('phase')){showView(s,0);}
+  all(s,'.tabs button').forEach(function(b){b.addEventListener('click',function(){go(cur,+b.getAttribute('data-view'));});});
+  all(s,'.col button').forEach(function(b){b.addEventListener('click',function(){
+    b.classList.toggle('sel');var c=b.parentNode;c.classList.toggle('picking',!!c.querySelector('.sel'));
+  });});
+  all(s,'.kinds button').forEach(function(b){b.addEventListener('click',function(){b.parentNode.querySelector('span').textContent=b.getAttribute('data-def');});});
+});
+all(deck,'[data-phase]').forEach(function(b){b.addEventListener('click',function(){go(phaseIndex(+b.getAttribute('data-phase')),0);});});
+flowBtns.forEach(function(b,i){b.addEventListener('click',function(){go(cur,i);});});
+bars.forEach(function(b,i){b.addEventListener('click',function(){go(cur,i);});});
+$('dGo').addEventListener('click',function(){go(phaseIndex(cycleSel),0);});
+showCycle(0);showCost(0);
+$('prev').addEventListener('click',prev);
+$('next').addEventListener('click',next);
+/* Évite que Espace ou Entrée ne réactive le dernier bouton cliqué */
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&e.detail>0){b.blur();}});
+
+function overview(on){document.body.classList.toggle('overview',on);if(on){slides[cur].scrollIntoView({block:'nearest'});}}
+slides.forEach(function(s,i){s.addEventListener('click',function(){if(document.body.classList.contains('overview')){overview(false);go(i);}});});
+
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey){return;}
+  var k=e.key, ov=document.body.classList.contains('overview'), s=slides[cur];
+  if(k==='g'||k==='G'){overview(!ov);return;}
+  if(ov){if(k==='Escape'){overview(false);}return;}
+  if((k===' '||k==='Enter')&&e.target.tagName==='BUTTON'){return;}
+  if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey)||k==='Enter'){e.preventDefault();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'||(k===' '&&e.shiftKey)){e.preventDefault();prev();}
+  else if(k==='ArrowDown'){e.preventDefault();go(cur+1);}
+  else if(k==='ArrowUp'){e.preventDefault();go(cur-1);}
+  else if(k==='Home'){go(0);}
+  else if(k==='End'){go(slides.length-1);}
+  else if(s.classList.contains('phase')&&/^[1-4]$/.test(k)){go(cur,+k-1);}
+  else if(s.classList.contains('phase')&&(k==='a'||k==='A')){go(cur,1);}
+  else if(s.classList.contains('phase')&&(k==='b'||k==='B')){go(cur,2);}
+  else if(k==='f'||k==='F'){
+    if(document.fullscreenElement){document.exitFullscreen();}else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen();}
+  }
+});
+var tx=null;
+document.addEventListener('touchstart',function(e){tx=e.changedTouches[0].clientX;},{passive:true});
+document.addEventListener('touchend',function(e){
+  if(tx===null||document.body.classList.contains('overview')){return;}
+  var dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(Math.abs(dx)>60){if(dx<0){next();}else{prev();}}
+},{passive:true});
+
+var h=(location.hash||'').slice(1).split('.');
+go((parseInt(h[0],10)||1)-1,parseInt(h[1],10)||0);
+})();
+</script>
+</body>
+</html>

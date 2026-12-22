@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Aether Target AR — Prototype MVP</title>
+
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --surface: rgba(13, 20, 36, 0.84);
+      --surface-border: rgba(86, 224, 255, 0.28);
+      --accent: #38e8ff;
+      --accent-strong: #00b8d9;
+      --hit-color: #ff4fd8;
+      --text-primary: #f3f7ff;
+      --text-secondary: #a8b8d6;
+      --danger: #ff5c7c;
+      --success: #36f5a7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+        Ubuntu, Cantarell, sans-serif;
+    }
+
+    /* Conteneur AR plein écran */
+    #ar-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #000;
+      touch-action: none;
+    }
+
+    /* Flux vidéo caméra arrière */
+    #ar-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      pointer-events: none;
+      background: #000;
+    }
+
+    /* Conteneur du canvas Three.js au-dessus de la vidéo */
+    #three-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      touch-action: none;
+    }
+
+    #three-layer canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Écrans superposés (Accueil & Erreur) */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) 20px
+        max(20px, env(safe-area-inset-bottom));
+      background: radial-gradient(
+        circle at 50% 25%,
+        rgba(24, 52, 92, 0.92),
+        rgba(7, 11, 20, 0.98) 72%
+      );
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .overlay-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 28px 24px;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .badge-mvp {
+      display: inline-block;
+      padding: 5px 12px;
+      margin-bottom: 14px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 232, 255, 0.12);
+      border: 1px solid rgba(56, 232, 255, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.65rem, 6vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .description {
+      margin: 0 0 20px;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .permissions-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      margin-bottom: 22px;
+      border-radius: 14px;
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .permissions-box strong {
+      color: var(--text-primary);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px 24px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #041019;
+      background: linear-gradient(135deg, var(--accent), #5bf5c4);
+      box-shadow: 0 10px 26px rgba(56, 232, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* HUD minimaliste de l'étape 1 */
+    #mvp-hud {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top)) 14px
+        max(16px, env(safe-area-inset-bottom));
+    }
+
+    #mvp-hud.hidden {
+      display: none;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sensor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(56, 232, 255, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .status-dot.fallback {
+      background: #ffbe3b;
+      box-shadow: 0 0 8px #ffbe3b;
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(7, 11, 20, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hud-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-toast {
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .feedback-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feedback-toast.hit {
+      border-color: var(--hit-color);
+      color: #ffd6f6;
+      box-shadow: 0 0 20px rgba(255, 79, 216, 0.35);
+    }
+
+    .hint-caption {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.56);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* Écran d'erreur explicite */
+    .error-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--danger);
+      background: rgba(255, 92, 124, 0.14);
+      border: 1px solid rgba(255, 92, 124, 0.45);
+    }
+
+    #error-title {
+      margin: 0 0 10px;
+      font-size: 1.3rem;
+      color: #ffd5de;
+    }
+
+    #error-message {
+      margin: 0 0 20px;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Scène AR : Vidéo caméra arrière + Canvas Three.js transparent -->
+  <main id="ar-stage" aria-label="Scène de réalité augmentée">
+    <video id="ar-video" autoplay playsinline muted></video>
+    <div id="three-layer"></div>
+  </main>
+
+  <!-- HUD minimaliste de l'étape 1 -->
+  <section id="mvp-hud" class="hidden" aria-live="polite">
+    <div class="hud-top">
+      <div class="sensor-pill">
+        <span id="sensor-dot" class="status-dot fallback"></span>
+        <span id="sensor-label">Initialisation capteurs…</span>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-recenter" class="hud-btn" type="button">Recentrer</button>
+        <button id="btn-exit" class="hud-btn" type="button">Quitter</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div id="interaction-toast" class="feedback-toast">Cible verrouillée !</div>
+      <div id="hint-caption" class="hint-caption">
+        Touchez la cible 3D flottante pour tester l’impact
+      </div>
+    </div>
+  </section>
+
+  <!-- Écran d'accueil -->
+  <section id="welcome-screen" class="overlay-screen">
+    <div class="card">
+      <span class="badge-mvp">WebAR • Socle MVP</span>
+      <h1>Aether Target AR</h1>
+      <p class="description">
+        Regardez autour de vous avec votre smartphone pour localiser la cible
+        énergétique flottante et touchez-la directement en réalité augmentée.
+      </p>
+
+      <div class="permissions-box">
+        <div>
+          <strong>Caméra arrière :</strong> requise pour afficher votre
+          environnement en arrière-plan.
+        </div>
+        <div>
+          <strong>Capteurs de mouvement :</strong> utilisés pour orienter la vue
+          (un mode tactile de secours est activé automatiquement si indisponible).
+        </div>
+      </div>
+
+      <button id="btn-start" class="btn-primary" type="button">DÉMARRER</button>
+    </div>
+  </section>
+
+  <!-- Écran d'erreur explicite (jamais d'écran noir silencieux) -->
+  <section id="error-screen" class="overlay-screen hidden" role="alert">
+    <div class="card">
+      <div class="error-icon">!</div>
+      <h2 id="error-title">Erreur d’initialisation</h2>
+      <p id="error-message">Une erreur inattendue est survenue.</p>
+      <button id="btn-error-retry" class="btn-primary" type="button">
+        RÉESSAYER
+      </button>
+      <button id="btn-error-home" class="btn-secondary" type="button">
+        Retour à l’accueil
+      </button>
+    </div>
+  </section>
+
+  <script type="module">
+    /**
+     * =========================================================================
+     * CONFIGURATION CENTRALISÉE (ÉTAPE 1 - MVP)
+     * =========================================================================
+     */
+    const CONFIG = {
+      threeCdnUrl:
+        "https://cdn.jsdelivr.net/npm/three@0.173.0/build/three.module.js",
+      camera: {
+        idealWidth: 1280,
+        idealHeight: 720,
+        fov: 65,
+        near: 0.1,
+        far: 100
+      },
+      target: {
+        distanceZ: -3.4,
+        floatAmplitude: 0.13,
+        floatSpeed: 2.2,
+        hitCooldownMs: 220,
+        hitEffectDurationSec: 0.45,
+        baseColor: 0x38e8ff,
+        hitColor: 0xff4fd8
+      },
+      orientation: {
+        gyroDetectionTimeoutMs: 1200,
+        touchSensitivity: 0.0045,
+        maxPitchRad: Math.PI * 0.46
+      },
+      maxPixelRatio: 2
+    };
+
+    /**
+     * =========================================================================
+     * ÉTAT INTERNE ENCAPSULÉ
+     * =========================================================================
+     */
+    const state = {
+      THREE: null,
+      isStarting: false,
+      isPlaying: false,
+      isPaused: false,
+
+      // Médias & Audio
+      mediaStream: null,
+      audioCtx: null,
+
+      // Three.js
+      scene: null,
+      camera: null,
+      renderer: null,
+      raycaster: null,
+      animationFrameId: null,
+      lastFrameTime: 0,
+      elapsedTime: 0,
+
+      // Cible & interaction
+      target: null,
+      interactiveObjects: [],
+      shockwaveMesh: null,
+      shockwaveTimer: 0,
+      lastHitTimestamp: 0,
+      toastTimeoutId: null,
+
+      // Orientation & secours tactile
+      gyroAvailable: false,
+      gyroCalibrationPending: true,
+      alphaOffset: 0,
+      latestOrientation: null,
+      gyroCheckTimerId: null,
+      touchYaw: 0,
+      touchPitch: 0,
+      isDraggingView: false,
+      dragPointerId: null,
+      lastDragX: 0,
+      lastDragY: 0,
+
+      // Objets mathématiques réutilisables (évite les allocations par frame)
+      math: {
+        euler: null,
+        q1: null,
+        q0: null,
+        zee: null,
+        pointerNDC: null
+      },
+
+      // Gestion des écouteurs pour nettoyage strict
+      cleanupCallbacks: []
+    };
+
+    /**
+     * =========================================================================
+     * RÉFÉRENCES DOM
+     * =========================================================================
+     */
+    const dom = {
+      video: document.getElementById("ar-video"),
+      threeLayer: document.getElementById("three-layer"),
+      welcomeScreen: document.getElementById("welcome-screen"),
+      errorScreen: document.getElementById("error-screen"),
+      errorTitle: document.getElementById("error-title"),
+      errorMessage: document.getElementById("error-message"),
+      mvpHud: document.getElementById("mvp-hud"),
+      sensorDot: document.getElementById("sensor-dot"),
+      sensorLabel: document.getElementById("sensor-label"),
+      hintCaption: document.getElementById("hint-caption"),
+      toast: document.getElementById("interaction-toast"),
+      btnStart: document.getElementById("btn-start"),
+      btnRecenter: document.getElementById("btn-recenter"),
+      btnExit: document.getElementById("btn-exit"),
+      btnErrorRetry: document.getElementById("btn-error-retry"),
+      btnErrorHome: document.getElementById("btn-error-home")
+    };
+
+    /**
+     * =========================================================================
+     * UTILITAIRES ERREURS & INTERFACE
+     * =========================================================================
+     */
+    function createAppError(code, message) {
+      const err = new Error(message);
+      err.appCode = code;
+      return err;
+    }
+
+    function isSecureContextAvailable() {
+      if (window.isSecureContext) return true;
+      const host = window.location.hostname;
+      return host === "localhost" || host === "127.0.0.1" || host === "::1";
+    }
+
+    function setStartButtonLoading(loading) {
+      dom.btnStart.disabled = loading;
+      dom.btnStart.textContent = loading ? "INITIALISATION…" : "DÉMARRER";
+    }
+
+    function showGameScreen() {
+      dom.welcomeScreen.classList.add("hidden");
+      dom.errorScreen.classList.add("hidden");
+      dom.mvpHud.classList.remove("hidden");
+    }
+
+    function showWelcomeScreen() {
+      dom.mvpHud.classList.add("hidden");
+      dom.errorScreen.classList.add("hidden");
+      dom.welcomeScreen.classList.remove("hidden");
+    }
+
+    function updateSensorBadge(isGyroActive, customLabel) {
+      if (isGyroActive) {
+        dom.sensorDot.classList.remove("fallback");
+        dom.sensorLabel.textContent = customLabel || "Gyroscope actif";
+        dom.hintCaption.textContent =
+          "Bougez le téléphone et touchez la cible 3D";
+      } else {
+        dom.sensorDot.classList.add("fallback");
+        dom.sensorLabel.textContent =
+          customLabel || "Contrôle tactile (glisser)";
+        dom.hintCaption.textContent =
+          "Glissez pour regarder autour • Touchez la cible 3D";
+      }
+    }
+
+    function showToast(text, isHit = false) {
+      if (state.toastTimeoutId) {
+        clearTimeout(state.toastTimeoutId);
+      }
+      dom.toast.textContent = text;
+      dom.toast.classList.toggle("hit", isHit);
+      dom.toast.classList.add("visible");
+
+      state.toastTimeoutId = setTimeout(() => {
+        dom.toast.classList.remove("visible");
+      }, 1100);
+    }
+
+    function handleError(error) {
+      console.error("[WebAR MVP Error]", error);
+
+      const errorMap = {
+        INSECURE_CONTEXT: {
+          title: "Connexion non sécurisée",
+          message:
+            "Ce jeu WebAR doit être ouvert en HTTPS (ou sur localhost) pour autoriser la caméra et les capteurs."
+        },
+        BROWSER_UNSUPPORTED: {
+          title: "Navigateur incompatible",
+          message:
+            "Votre navigateur ne prend pas en charge l’API MediaDevices requise pour la caméra. Essayez Chrome sur Android ou Safari sur iOS."
+        },
+        CAMERA_DENIED: {
+          title: "Accès caméra refusé",
+          message:
+            "Vous avez refusé l’accès à la caméra. Autorisez la caméra dans les réglages de votre navigateur puis réessayez."
+        },
+        CAMERA_UNAVAILABLE: {
+          title: "Caméra indisponible",
+          message:
+            "Aucune caméra arrière exploitable n’a été détectée ou elle est déjà utilisée par une autre application."
+        },
+        CAMERA_LOST: {
+          title: "Accès caméra interrompu",
+          message:
+            "Le téléphone a interrompu le flux vidéo de la caméra. Appuyez sur Réessayer pour relancer la session."
+        },
+        WEBGL_UNAVAILABLE: {
+          title: "WebGL indisponible",
+          message:
+            "Votre appareil ou navigateur ne permet pas d’initialiser le rendu 3D WebGL transparent."
+        },
+        THREE_INIT_FAILED: {
+          title: "Erreur d’initialisation 3D",
+          message:
+            "Impossible de charger ou démarrer le moteur 3D Three.js. Vérifiez votre connexion Internet puis réessayez."
+        }
+      };
+
+      const code = error && error.appCode ? error.appCode : "UNKNOWN";
+      const mapped = errorMap[code] || {
+        title: "Erreur d’initialisation",
+        message:
+          (error && error.message) ||
+          "Une erreur inattendue a empêché le lancement de l’expérience WebAR."
+      };
+
+      dom.mvpHud.classList.add("hidden");
+      dom.welcomeScreen.classList.add("hidden");
+      dom.errorTitle.textContent = mapped.title;
+      dom.errorMessage.textContent = mapped.message;
+      dom.errorScreen.classList.remove("hidden");
+    }
+
+    function registerListener(target, type, handler, options) {
+      target.addEventListener(type, handler, options);
+      state.cleanupCallbacks.push(() =>
+        target.removeEventListener(type, handler, options)
+      );
+    }
+
+    /**
+     * =========================================================================
+     * INITIALISATION AUDIO (WEB AUDIO API)
+     * =========================================================================
+     */
+    function initAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        if (!state.audioCtx) {
+          state.audioCtx = new AudioCtx();
+        }
+        if (state.audioCtx.state === "suspended") {
+          state.audioCtx.resume().catch(() => {});
+        }
+      } catch (err) {
+        console.warn("Audio non disponible :", err);
+      }
+    }
+
+    function playSynthSound(type) {
+      if (!state.audioCtx || state.audioCtx.state !== "running") return;
+
+      try {
+        const now = state.audioCtx.currentTime;
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+
+        if (type === "hit") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.09);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.21);
+        } else if (type === "start") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.16);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        }
+      } catch (err) {
+        console.warn("Erreur lecture audio synthétique :", err);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * INITIALISATION CAMÉRA ARRIÈRE (MEDIADEVICES API)
+     * =========================================================================
+     */
+    async function initCamera() {
+      const constraints = {
+        audio: false,
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: CONFIG.camera.idealWidth },
+          height: { ideal: CONFIG.camera.idealHeight }
+        }
+      };
+
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (err) {
+        if (
+          err.name === "NotAllowedError" ||
+          err.name === "PermissionDeniedError"
+        ) {
+          throw createAppError("CAMERA_DENIED", err.message);
+        }
+        if (
+          err.name === "NotFoundError" ||
+          err.name === "DevicesNotFoundError" ||
+          err.name === "NotReadableError" ||
+          err.name === "OverconstrainedError"
+        ) {
+          // Tentative de repli minimal si la résolution idéale échoue
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              audio: false,
+              video: { facingMode: "environment" }
+            });
+          } catch (fallbackErr) {
+            throw createAppError("CAMERA_UNAVAILABLE", fallbackErr.message);
+          }
+        } else {
+          throw createAppError("CAMERA_UNAVAILABLE", err.message);
+        }
+      }
+
+      // Désactiver toute piste audio éventuelle par sécurité
+      stream.getAudioTracks().forEach((track) => track.stop());
+
+      const videoTracks = stream.getVideoTracks();
+      if (!videoTracks.length) {
+        throw createAppError(
+          "CAMERA_UNAVAILABLE",
+          "Aucune piste vidéo détectée."
+        );
+      }
+
+      state.mediaStream = stream;
+      dom.video.muted = true;
+      dom.video.playsInline = true;
+      dom.video.srcObject = stream;
+
+      // Surveillance si le système coupe la caméra en cours de partie
+      const onTrackEnded = () => {
+        if (state.isPlaying) {
+          cleanupGame().then(() => {
+            handleError(
+              createAppError("CAMERA_LOST", "Flux vidéo interrompu.")
+            );
+          });
+        }
+      };
+      videoTracks[0].addEventListener("ended", onTrackEnded);
+      state.cleanupCallbacks.push(() =>
+        videoTracks[0].removeEventListener("ended", onTrackEnded)
+      );
+
+      await dom.video.play().catch((playErr) => {
+        throw createAppError(
+          "CAMERA_UNAVAILABLE",
+          `Impossible de démarrer la lecture vidéo : ${playErr.message}`
+        );
+      });
+    }
+
+    /**
+     * =========================================================================
+     * INITIALISATION THREE.JS (RENDU TRANSPARENT MOBILE)
+     * =========================================================================
+     */
+    function isWebGLSupported() {
+      try {
+        const testCanvas = document.createElement("canvas");
+        return Boolean(
+          window.WebGLRenderingContext &&
+            (testCanvas.getContext("webgl2") ||
+              testCanvas.getContext("webgl") ||
+              testCanvas.getContext("experimental-webgl"))
+        );
+      } catch {
+        return false;
+      }
+    }
+
+    async function initThreeJS() {
+      if (!isWebGLSupported()) {
+        throw createAppError("WEBGL_UNAVAILABLE", "WebGL non supporté.");
+      }
+
+      let THREE;
+      try {
+        if (!state.THREE) {
+          state.THREE = await import(CONFIG.threeCdnUrl);
+        }
+        THREE = state.THREE;
+      } catch (err) {
+        throw createAppError("THREE_INIT_FAILED", err.message);
+      }
+
+      try {
+        const width = window.innerWidth || 360;
+        const height = window.innerHeight || 640;
+
+        state.scene = new THREE.Scene();
+
+        state.camera = new THREE.PerspectiveCamera(
+          CONFIG.camera.fov,
+          width / height,
+          CONFIG.camera.near,
+          CONFIG.camera.far
+        );
+        state.camera.position.set(0, 0, 0);
+
+        state.renderer = new THREE.WebGLRenderer({
+          alpha: true,
+          antialias: true,
+          powerPreference: "high-performance"
+        });
+        state.renderer.setClearColor(0x000000, 0);
+        state.renderer.setPixelRatio(
+          Math.min(window.devicePixelRatio || 1, CONFIG.maxPixelRatio)
+        );
+        state.renderer.setSize(width, height);
+
+        // Insertion d'un canvas neuf au-dessus de la vidéo
+        dom.threeLayer.innerHTML = "";
+        dom.threeLayer.appendChild(state.renderer.domElement);
+
+        // Éclairage léger optimisé mobile pour mettre en valeur les géométries 3D
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+        const keyLight = new THREE.DirectionalLight(0x88f5ff, 1.35);
+        keyLight.position.set(2, 4, 3);
+        const rimLight = new THREE.DirectionalLight(0xff6ee6, 0.7);
+        rimLight.position.set(-3, -2, 1);
+        state.scene.add(ambientLight, keyLight, rimLight);
+
+        state.raycaster = new THREE.Raycaster();
+
+        // Objets mathématiques pré-alloués
+        state.math.euler = new THREE.Euler();
+        state.math.q1 = new THREE.Quaternion(
+          -Math.sqrt(0.5),
+          0,
+          0,
+          Math.sqrt(0.5)
+        );
+        state.math.q0 = new THREE.Quaternion();
+        state.math.zee = new THREE.Vector3(0, 0, 1);
+        state.math.pointerNDC = new THREE.Vector2();
+
+        // Gestion du redimensionnement et de la rotation d'écran
+        registerListener(window, "resize", handleResize);
+        registerListener(window, "orientationchange", () => {
+          setTimeout(handleResize, 120);
+        });
+
+        // Gestion des interactions tactiles / souris sur le canvas
+        bindCanvasPointerEvents(state.renderer.domElement);
+      } catch (err) {
+        throw createAppError("THREE_INIT_FAILED", err.message);
+      }
+    }
+
+    function handleResize() {
+      if (!state.renderer || !state.camera) return;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      if (width <= 0 || height <= 0) return;
+
+      state.camera.aspect = width / height;
+      state.camera.updateProjectionMatrix();
+      state.renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, CONFIG.maxPixelRatio)
+      );
+      state.renderer.setSize(width, height);
+    }
+
+    /**
+     * =========================================================================
+     * ORIENTATION DU SMARTPHONE (GYROSCOPE + COMPATIBILITÉ IOS + SECOURS TACTILE)
+     * =========================================================================
+     */
+    async function requestIOSOrientationPermission() {
+      if (
+        typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function"
+      ) {
+        try {
+          const result = await DeviceOrientationEvent.requestPermission();
+          return result === "granted";
+        } catch (err) {
+          console.warn("Permission DeviceOrientation refusée/ignorée :", err);
+          return false;
+        }
+      }
+      // Android / navigateurs sans API requestPermission
+      return typeof DeviceOrientationEvent !== "undefined";
+    }
+
+    function getScreenOrientationAngleRad() {
+      const THREE = state.THREE;
+      let angle = 0;
+      if (
+        window.screen &&
+        window.screen.orientation &&
+        typeof window.screen.orientation.angle === "number"
+      ) {
+        angle = window.screen.orientation.angle;
+      } else if (typeof window.orientation === "number") {
+        angle = window.orientation;
+      }
+      return THREE.MathUtils.degToRad(angle);
+    }
+
+    function initDeviceOrientation(permissionGranted) {
+      state.gyroAvailable = false;
+      state.gyroCalibrationPending = true;
+      state.alphaOffset = 0;
+      state.latestOrientation = null;
+      state.touchYaw = 0;
+      state.touchPitch = 0;
+
+      if (!permissionGranted || typeof window.DeviceOrientationEvent === "undefined") {
+        updateSensorBadge(false, "Capteurs absents • Mode tactile");
+        return;
+      }
+
+      updateSensorBadge(false, "Détection gyroscope…");
+
+      const onDeviceOrientation = (event) => {
+        if (
+          event.alpha === null ||
+          event.beta === null ||
+          event.gamma === null
+        ) {
+          return;
+        }
+
+        state.latestOrientation = {
+          alpha: event.alpha,
+          beta: event.beta,
+          gamma: event.gamma
+        };
+
+        if (!state.gyroAvailable) {
+          state.gyroAvailable = true;
+          if (state.gyroCheckTimerId) {
+            clearTimeout(state.gyroCheckTimerId);
+            state.gyroCheckTimerId = null;
+          }
+          updateSensorBadge(true, "Gyroscope actif");
+        }
+
+        if (state.gyroCalibrationPending) {
+          state.alphaOffset = -event.alpha;
+          state.gyroCalibrationPending = false;
+        }
+      };
+
+      registerListener(window, "deviceorientation", onDeviceOrientation, true);
+
+      // Si aucune donnée valide n'arrive (ex: PC sans gyroscope ou capteur bloqué)
+      state.gyroCheckTimerId = setTimeout(() => {
+        if (!state.gyroAvailable && state.isPlaying) {
+          updateSensorBadge(false, "Contrôle tactile (glisser)");
+        }
+      }, CONFIG.orientation.gyroDetectionTimeoutMs);
+    }
+
+    function recenterView() {
+      if (state.gyroAvailable && state.latestOrientation) {
+        state.alphaOffset = -state.latestOrientation.alpha;
+      } else {
+        state.touchYaw = 0;
+        state.touchPitch = 0;
+      }
+      showToast("Vue recentrée devant vous");
+    }
+
+    function updateCameraOrientation() {
+      if (!state.camera) return;
+      const THREE = state.THREE;
+
+      if (state.gyroAvailable && state.latestOrientation) {
+        const { alpha, beta, gamma } = state.latestOrientation;
+        const alphaRad = THREE.MathUtils.degToRad(alpha + state.alphaOffset);
+        const betaRad = THREE.MathUtils.degToRad(beta);
+        const gammaRad = THREE.MathUtils.degToRad(gamma);
+        const orientRad = getScreenOrientationAngleRad();
+
+        const { euler, q0, q1, zee } = state.math;
+        euler.set(betaRad, alphaRad, -gammaRad, "YXZ");
+        state.camera.quaternion.setFromEuler(euler);
+        state.camera.quaternion.multiply(q1);
+        state.camera.quaternion.multiply(q0.setFromAxisAngle(zee, -orientRad));
+      } else {
+        // Secours tactile (Y puis X en ordre YXZ)
+        state.math.euler.set(state.touchPitch, state.touchYaw, 0, "YXZ");
+        state.camera.quaternion.setFromEuler(state.math.euler);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * CRÉATION DE LA PREMIÈRE CIBLE 3D (GÉOMÉTRIES NATIVES UNIQUEMENT)
+     * =========================================================================
+     */
+    function createTarget() {
+      const THREE = state.THREE;
+      const group = new THREE.Group();
+      group.position.set(0, 0, CONFIG.target.distanceZ);
+
+      // 1. Noyau central lumineux
+      const coreGeo = new THREE.OctahedronGeometry(0.32, 0);
+      const coreMat = new THREE.MeshStandardMaterial({
+        color: CONFIG.target.baseColor,
+        emissive: 0x0b6b82,
+        emissiveIntensity: 0.9,
+        roughness: 0.2,
+        metalness: 0.45
+      });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+
+      // 2. Anneau énergétique interne
+      const innerRingGeo = new THREE.TorusGeometry(0.46, 0.028, 12, 36);
+      const innerRingMat = new THREE.MeshStandardMaterial({
+        color: 0xa4f9ff,
+        emissive: 0x1a9db8,
+        emissiveIntensity: 0.75,
+        roughness: 0.25,
+        metalness: 0.6
+      });
+      const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
+
+      // 3. Anneau externe incliné
+      const outerRingGeo = new THREE.TorusGeometry(0.6, 0.022, 12, 42);
+      const outerRingMat = new THREE.MeshStandardMaterial({
+        color: 0x5bf5c4,
+        emissive: 0x168065,
+        emissiveIntensity: 0.65,
+        roughness: 0.3,
+        metalness: 0.5
+      });
+      const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
+      outerRing.rotation.x = Math.PI * 0.35;
+
+      // 4. Volume de détection tactile confortable (invisible)
+      const hitGeo = new THREE.SphereGeometry(0.64, 12, 12);
+      const hitMat = new THREE.MeshBasicMaterial({
+        transparent: true,
+        opacity: 0,
+        depthWrite: false
+      });
+      const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+
+      // Onde de choc affichée à l'impact
+      const waveGeo = new THREE.RingGeometry(0.35, 0.44, 32);
+      const waveMat = new THREE.MeshBasicMaterial({
+        color: CONFIG.target.hitColor,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false
+      });
+      const waveMesh = new THREE.Mesh(waveGeo, waveMat);
+      waveMesh.visible = false;
+      state.shockwaveMesh = waveMesh;
+
+      group.add(coreMesh, innerRing, outerRing, hitMesh, waveMesh);
+      state.scene.add(group);
+
+      state.target = {
+        group,
+        coreMesh,
+        coreMat,
+        innerRing,
+        outerRing,
+        basePosition: new THREE.Vector3(0, 0, CONFIG.target.distanceZ),
+        hitTimer: 0
+      };
+
+      // Enregistrement exclusif des maillages interactifs
+      state.interactiveObjects = [hitMesh, coreMesh, innerRing, outerRing];
+      state.interactiveObjects.forEach((mesh) => {
+        mesh.userData.targetRef = state.target;
+      });
+    }
+
+    /**
+     * =========================================================================
+     * INTERACTION RAYCASTING & SECOURS TACTILE
+     * =========================================================================
+     */
+    function bindCanvasPointerEvents(canvas) {
+      const onPointerDown = (event) => {
+        if (!state.isPlaying || state.isPaused) return;
+        // Éviter les détections multi-doigts secondaires
+        if (event.isPrimary === false) return;
+
+        // 1. Conversion des coordonnées vers [-1, 1] pour Raycasting
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        state.math.pointerNDC.x =
+          ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        state.math.pointerNDC.y =
+          -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+        state.raycaster.setFromCamera(state.math.pointerNDC, state.camera);
+        const hits = state.raycaster.intersectObjects(
+          state.interactiveObjects,
+          false
+        );
+
+        if (hits.length > 0) {
+          const hitTarget = hits[0].object.userData.targetRef;
+          if (hitTarget) {
+            handleTargetInteraction(hitTarget);
+            return;
+          }
+        }
+
+        // 2. Si le gyroscope n'est pas actif, le glisser contrôle la vue
+        if (!state.gyroAvailable) {
+          state.isDraggingView = true;
+          state.dragPointerId = event.pointerId;
+          state.lastDragX = event.clientX;
+          state.lastDragY = event.clientY;
+        }
+      };
+
+      const onPointerMove = (event) => {
+        if (
+          !state.isDraggingView ||
+          event.pointerId !== state.dragPointerId ||
+          state.gyroAvailable
+        ) {
+          return;
+        }
+
+        const dx = event.clientX - state.lastDragX;
+        const dy = event.clientY - state.lastDragY;
+        state.lastDragX = event.clientX;
+        state.lastDragY = event.clientY;
+
+        state.touchYaw += dx * CONFIG.orientation.touchSensitivity;
+        state.touchPitch = Math.max(
+          -CONFIG.orientation.maxPitchRad,
+          Math.min(
+            CONFIG.orientation.maxPitchRad,
+            state.touchPitch + dy * CONFIG.orientation.touchSensitivity
+          )
+        );
+      };
+
+      const onPointerEnd = (event) => {
+        if (event.pointerId === state.dragPointerId) {
+          state.isDraggingView = false;
+          state.dragPointerId = null;
+        }
+      };
+
+      registerListener(canvas, "pointerdown", onPointerDown);
+      registerListener(canvas, "pointermove", onPointerMove);
+      registerListener(canvas, "pointerup", onPointerEnd);
+      registerListener(canvas, "pointercancel", onPointerEnd);
+    }
+
+    function handleTargetInteraction(target) {
+      const now = performance.now();
+      // Anti-double détection rapprochée
+      if (now - state.lastHitTimestamp < CONFIG.target.hitCooldownMs) {
+        return;
+      }
+      state.lastHitTimestamp = now;
+
+      // Déclenchement de la réaction visuelle sur la cible
+      target.hitTimer = CONFIG.target.hitEffectDurationSec;
+      target.coreMat.color.setHex(CONFIG.target.hitColor);
+      target.coreMat.emissive.setHex(CONFIG.target.hitColor);
+      target.coreMat.emissiveIntensity = 1.6;
+
+      if (state.shockwaveMesh) {
+        state.shockwaveTimer = CONFIG.target.hitEffectDurationSec;
+        state.shockwaveMesh.visible = true;
+        state.shockwaveMesh.scale.setScalar(1);
+        state.shockwaveMesh.material.opacity = 0.95;
+        state.shockwaveMesh.lookAt(state.camera.position);
+      }
+
+      playSynthSound("hit");
+      showToast("Impact détecté sur la cible !", true);
+    }
+
+    /**
+     * =========================================================================
+     * BOUCLE DE MISE À JOUR & CYCLE DE VIE DU JEU
+     * =========================================================================
+     */
+    function updateGame(delta, elapsed) {
+      updateCameraOrientation();
+
+      if (state.target) {
+        const t = state.target;
+
+        // Flottement vertical doux et rotation continue
+        t.group.position.y =
+          t.basePosition.y +
+          Math.sin(elapsed * CONFIG.target.floatSpeed) *
+            CONFIG.target.floatAmplitude;
+
+        t.coreMesh.rotation.y += delta * 1.1;
+        t.coreMesh.rotation.x += delta * 0.45;
+        t.innerRing.rotation.z += delta * 1.4;
+        t.innerRing.rotation.y += delta * 0.6;
+        t.outerRing.rotation.y -= delta * 0.9;
+
+        // Animation de retour après un impact
+        if (t.hitTimer > 0) {
+          t.hitTimer = Math.max(0, t.hitTimer - delta);
+          const progress = 1 - t.hitTimer / CONFIG.target.hitEffectDurationSec;
+          const pulse = 1 + Math.sin(progress * Math.PI) * 0.32;
+          t.group.scale.setScalar(pulse);
+
+          if (t.hitTimer === 0) {
+            t.group.scale.setScalar(1);
+            t.coreMat.color.setHex(CONFIG.target.baseColor);
+            t.coreMat.emissive.setHex(0x0b6b82);
+            t.coreMat.emissiveIntensity = 0.9;
+          }
+        }
+      }
+
+      // Animation de l'onde de choc
+      if (state.shockwaveMesh && state.shockwaveTimer > 0) {
+        state.shockwaveTimer = Math.max(0, state.shockwaveTimer - delta);
+        const progress =
+          1 - state.shockwaveTimer / CONFIG.target.hitEffectDurationSec;
+        const scale = 1 + progress * 2.1;
+        state.shockwaveMesh.scale.setScalar(scale);
+        state.shockwaveMesh.material.opacity = (1 - progress) * 0.95;
+        state.shockwaveMesh.lookAt(state.camera.position);
+
+        if (state.shockwaveTimer === 0) {
+          state.shockwaveMesh.visible = false;
+        }
+      }
+    }
+
+    function renderLoop(now) {
+      if (!state.isPlaying || state.isPaused) return;
+
+      const delta = Math.min(0.1, (now - state.lastFrameTime) / 1000);
+      state.lastFrameTime = now;
+      state.elapsedTime += delta;
+
+      updateGame(delta, state.elapsedTime);
+
+      if (state.renderer && state.scene && state.camera) {
+        state.renderer.render(state.scene, state.camera);
+      }
+
+      state.animationFrameId = requestAnimationFrame(renderLoop);
+    }
+
+    function startRenderLoop() {
+      if (state.animationFrameId !== null) {
+        cancelAnimationFrame(state.animationFrameId);
+      }
+      state.lastFrameTime = performance.now();
+      state.animationFrameId = requestAnimationFrame(renderLoop);
+    }
+
+    function pauseGame() {
+      if (!state.isPlaying || state.isPaused) return;
+      state.isPaused = true;
+
+      if (state.animationFrameId !== null) {
+        cancelAnimationFrame(state.animationFrameId);
+        state.animationFrameId = null;
+      }
+      if (state.audioCtx && state.audioCtx.state === "running") {
+        state.audioCtx.suspend().catch(() => {});
+      }
+    }
+
+    function resumeGame() {
+      if (!state.isPlaying || !state.isPaused) return;
+      state.isPaused = false;
+
+      if (state.audioCtx && state.audioCtx.state === "suspended") {
+        state.audioCtx.resume().catch(() => {});
+      }
+      startRenderLoop();
+    }
+
+    async function startGame() {
+      if (state.isStarting || state.isPlaying) return;
+      state.isStarting = true;
+      setStartButtonLoading(true);
+
+      try {
+        // 1. Vérifier contexte sécurisé (HTTPS / localhost)
+        if (!isSecureContextAvailable()) {
+          throw createAppError(
+            "INSECURE_CONTEXT",
+            "Contexte non sécurisé détecté."
+          );
+        }
+
+        // 2. Vérifier disponibilité MediaDevices API
+        if (
+          !navigator.mediaDevices ||
+          typeof navigator.mediaDevices.getUserMedia !== "function"
+        ) {
+          throw createAppError(
+            "BROWSER_UNSUPPORTED",
+            "MediaDevices.getUserMedia indisponible."
+          );
+        }
+
+        // 3. Activer l'audio et demander la permission capteurs iOS dès le geste utilisateur
+        initAudio();
+        const orientationAllowed = await requestIOSOrientationPermission();
+
+        // 4. Initialiser caméra arrière + flux vidéo
+        await initCamera();
+
+        // 5. Initialiser scène Three.js transparente
+        await initThreeJS();
+
+        // 6. Créer la première cible 3D
+        createTarget();
+
+        // 7. Activer le suivi gyroscope / secours tactile
+        initDeviceOrientation(orientationAllowed);
+
+        // 8. Afficher le jeu et lancer la boucle unique
+        state.isPlaying = true;
+        state.isPaused = false;
+        state.elapsedTime = 0;
+        showGameScreen();
+        playSynthSound("start");
+        startRenderLoop();
+      } catch (error) {
+        await cleanupGame();
+        handleError(error);
+      } finally {
+        state.isStarting = false;
+        setStartButtonLoading(false);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * NETTOYAGE COMPLET DES RESSOURCES (SANS FUITE MÉMOIRE)
+     * =========================================================================
+     */
+    async function cleanupGame() {
+      state.isPlaying = false;
+      state.isPaused = false;
+      state.isDraggingView = false;
+      state.dragPointerId = null;
+
+      if (state.animationFrameId !== null) {
+        cancelAnimationFrame(state.animationFrameId);
+        state.animationFrameId = null;
+      }
+
+      if (state.gyroCheckTimerId) {
+        clearTimeout(state.gyroCheckTimerId);
+        state.gyroCheckTimerId = null;
+      }
+
+      if (state.toastTimeoutId) {
+        clearTimeout(state.toastTimeoutId);
+        state.toastTimeoutId = null;
+      }
+
+      // Retrait de tous les écouteurs enregistrés
+      while (state.cleanupCallbacks.length > 0) {
+        const unbind = state.cleanupCallbacks.pop();
+        try {
+          unbind();
+        } catch (err) {
+          console.warn("Erreur nettoyage écouteur :", err);
+        }
+      }
+
+      // Libération des pistes vidéo de la caméra
+      if (state.mediaStream) {
+        state.mediaStream.getTracks().forEach((track) => {
+          try {
+            track.stop();
+          } catch {}
+        });
+        state.mediaStream = null;
+      }
+      dom.video.srcObject = null;
+
+      // Libération des géométries, matériaux et renderer Three.js
+      if (state.scene) {
+        state.scene.traverse((obj) => {
+          if (obj.geometry && typeof obj.geometry.dispose === "function") {
+            obj.geometry.dispose();
+          }
+          if (obj.material) {
+            const materials = Array.isArray(obj.material)
+              ? obj.material
+              : [obj.material];
+            materials.forEach((mat) => {
+              if (mat && typeof mat.dispose === "function") {
+                mat.dispose();
+              }
+            });
+          }
+        });
+        state.scene.clear();
+        state.scene = null;
+      }
+
+      if (state.renderer) {
+        state.renderer.dispose();
+        state.renderer = null;
+      }
+
+      dom.threeLayer.innerHTML = "";
+      state.camera = null;
+      state.raycaster = null;
+      state.target = null;
+      state.shockwaveMesh = null;
+      state.interactiveObjects = [];
+
+      // Libération audio
+      if (state.audioCtx) {
+        try {
+          await state.audioCtx.close();
+        } catch {}
+        state.audioCtx = null;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * BRANCHEMENTS DES BOUTONS ET GESTION D'INTERRUPTION NAVIGATEUR
+     * =========================================================================
+     */
+    dom.btnStart.addEventListener("click", startGame);
+
+    dom.btnRecenter.addEventListener("click", recenterView);
+
+    dom.btnExit.addEventListener("click", async () => {
+      await cleanupGame();
+      showWelcomeScreen();
+    });
+
+    dom.btnErrorRetry.addEventListener("click", () => {
+      startGame();
+    });
+
+    dom.btnErrorHome.addEventListener("click", async () => {
+      await cleanupGame();
+      showWelcomeScreen();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!state.isPlaying) return;
+      if (document.hidden) {
+        pauseGame();
+      } else {
+        resumeGame();
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      cleanupGame();
+    });
+  </script>
+</body>
+</html>
