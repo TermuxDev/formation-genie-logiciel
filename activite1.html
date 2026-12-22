@@ -604,6 +604,7 @@ document.addEventListener('click',function(e){
   }
   if(t.id==='bPrint'){window.print();return;}
   if(t.id==='bCopy'){var tx=textReport();(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(function(){t.textContent='Résultat copié';},function(){prompt('Copiez ce texte :',tx);});return;}
+  if(t.id==='bDossier'){$('dlgBody').innerHTML=dossier();var dl=$('dlg');if(dl.showModal)dl.showModal();else dl.setAttribute('open','');return;}
   if(t.id==='bClose'){$('dlg').close();return;}
 });
 document.addEventListener('change',function(e){
